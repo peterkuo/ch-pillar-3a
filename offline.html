@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="CH Pillar 3a Tax &amp; Stagger — offline Swiss Pillar 3a tax deduction, 2025+ retroactive buy-in, and staggered multi-account withdrawal tax savings calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CH Pillar 3a Tax &amp; Stagger">
+  <meta property="og:description" content="Calculate Swiss 2025–2026 Pillar 3a income tax savings (CHF 7,258 / 36,288), 2025+ retroactive buy-ins, and staggered withdrawal tax progression offline.">
+  <title>CH Pillar 3a Tax &amp; Stagger</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --gold: #c99432;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head,
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="retro"] { background: #f8f0dc; color: #7e560e }
+.status-pill[data-status="low"] { background: var(--warn-soft); color: var(--warn) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#annualSavedValue {
+  font-size: clamp(2rem, 7vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.foot-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#staggerSavedHero {
+  font-size: 1.15rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn,
+.seg-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.mode-btn[aria-pressed="true"],
+.seg-btn[aria-pressed="true"],
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.retro-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.canton-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.acct-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.swatch-tax { background: var(--accent) }
+.swatch-saved { background: #d9a441 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#staggerSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+  flex: 1 1 8.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .mode-row { grid-template-columns: 1fr }
+  .retro-row { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .canton-row { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">CH Pillar 3a Tax &amp; Stagger</strong>
+          <span class="region-badge" data-text="regionBadge">CH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Annual income tax saved</span>
+        <span id="statusPill" class="status-pill" data-status="regular">2025–26 Regular Cap</span>
+      </div>
+      <div class="hero-metric">
+        <output id="annualSavedValue" dir="ltr">CHF 1,887</output>
+        <span id="deductionLine" class="sub-metric"></span>
+      </div>
+      <div class="hero-foot">
+        <div class="foot-left">
+          <span class="muted" data-text="staggerHeroLabel">Staggered withdrawal tax saved</span>
+          <small id="staggerSub" class="muted"></small>
+        </div>
+        <strong id="staggerSavedHero" class="num accent-text" dir="ltr">CHF 0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="bvgLabel">2nd Pillar (BVG) status</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-bvg="true" data-text="bvgWith">With BVG (max CHF 7,258)</button>
+          <button type="button" class="mode-btn" data-bvg="false" data-text="bvgWithout">No BVG (20%, max CHF 36,288)</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="netIncome" class="label" data-text="incomeLabel">Net earned income (CHF/yr)</label>
+          <div class="stepper">
+            <button id="incomeDown" type="button" aria-label="-5,000">−5k</button>
+            <input id="netIncome" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="110000">
+            <button id="incomeUp" type="button" aria-label="+5,000">+5k</button>
+          </div>
+          <small id="incomeHint" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="marginalRate" class="label" data-text="marginalLabel">Marginal tax rate (%)</label>
+          <div class="stepper">
+            <button id="rateDown" type="button" aria-label="-1%">−1%</button>
+            <input id="marginalRate" type="number" inputmode="numeric" min="5" max="45" step="1" value="26">
+            <button id="rateUp" type="button" aria-label="+1%">+1%</button>
+          </div>
+          <small class="muted" data-text="marginalHint">Combined Fed + Canton + Commune</small>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <span class="label" data-text="retroLabel">2025+ Retroactive buy-in (CHF)</span>
+          <strong id="retroVal" class="num muted" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="retro-row" role="group">
+          <button type="button" class="seg-btn" data-retro="0" data-text="retroOff">Off (CHF 0)</button>
+          <button type="button" class="seg-btn" data-retro="3629" data-text="retroHalf">Half (+3,629)</button>
+          <button type="button" class="seg-btn" data-retro="7258" data-text="retroMax">Max (+7,258)</button>
+        </div>
+        <small class="muted" data-text="retroRuleHint"></small>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Staggered Withdrawal Tax (1 vs 2–5 Accounts)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="chartLegendTax">Tax</span></span>
+          <span class="leg-item"><i class="swatch swatch-saved"></i><span data-text="chartLegendSaved">Saved</span></span>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <div class="label-row">
+            <label for="totalPot" class="label" data-text="potLabel">Projected Pillar 3a pot (CHF)</label>
+            <strong id="potVal" class="num muted" dir="ltr">CHF 300,000</strong>
+          </div>
+          <input id="totalPot" type="range" min="40000" max="800000" step="10000" value="300000">
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="cantonLabel">Canton benchmark</span>
+          <div class="canton-row" role="group">
+            <button type="button" class="pill-sm" data-canton="ZG">ZG</button>
+            <button type="button" class="pill-sm" data-canton="ZH">ZH</button>
+            <button type="button" class="pill-sm" data-canton="VD">VD</button>
+            <button type="button" class="pill-sm" data-canton="BE">BE</button>
+            <button type="button" class="pill-sm" data-canton="GE">GE</button>
+            <button type="button" class="pill-sm" data-canton="BS">BS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="accountsLabel">Stagger across accounts</span>
+        <div class="acct-row" role="group">
+          <button type="button" class="pill-sm" data-accts="1">1</button>
+          <button type="button" class="pill-sm" data-accts="2">2</button>
+          <button type="button" class="pill-sm" data-accts="3">3</button>
+          <button type="button" class="pill-sm" data-accts="4">4</button>
+          <button type="button" class="pill-sm" data-accts="5">5</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="staggerSvg" viewBox="0 0 640 220" role="img" aria-label="Staggered Pillar 3a withdrawal tax chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdLumpSum">1-acct lump-sum tax</span>
+          <strong id="bdLumpTax" class="num" dir="ltr">CHF 0</strong>
+          <small id="bdLumpRate" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span id="bdStaggerLabel">4-acct staggered tax</span>
+          <strong id="bdStaggerTax" class="num" dir="ltr">CHF 0</strong>
+          <small id="bdStaggerRate" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdWithdrawalSaved">Withdrawal tax saved</span>
+          <strong id="bdSavedTax" class="num accent-text" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPerAccount">Per-account size</span>
+          <strong id="bdPerAcct" class="num" dir="ltr">CHF 0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; 2025–26 Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2025–2026 Swiss Pillar 3a Rules</h3>
+      <p data-text="rulesSummary"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="staggerHeading">Staggered Withdrawal &amp; Canton Notes</h3>
+      <p data-text="staggerSummary"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-pillar-3a&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Switzerland-specific app: UI supports German (de) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "CH Pillar 3a Tax & Stagger",
+    "regionBadge": "CH Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & 2025–26 Rules",
+    "close": "Close",
+    "heroLabel": "Annual income tax saved",
+    "statusRegular": "2025–26 Regular Cap",
+    "statusWithRetro": "2025–26 + Retro Buy-in",
+    "statusLowIncome": "Income-limited cap",
+    "deductionBreakdown": "Max deduction: {total} (Regular {reg} + Retro {retro})",
+    "staggerHeroLabel": "Staggered withdrawal tax saved",
+    "staggerHeroSub": "{n} accts vs 1 lump sum ({canton})",
+    "bvgLabel": "2nd Pillar (BVG) status",
+    "bvgWith": "With BVG (max CHF 7,258)",
+    "bvgWithout": "No BVG (20%, max CHF 36,288)",
+    "incomeLabel": "Net earned income (CHF/yr)",
+    "incomeHint": "20% No-BVG cap: {cap}",
+    "marginalLabel": "Marginal tax rate (%)",
+    "marginalHint": "Combined Fed + Canton + Commune",
+    "retroLabel": "2025+ Retroactive buy-in (CHF)",
+    "retroOff": "Off (CHF 0)",
+    "retroHalf": "Half (+3,629)",
+    "retroMax": "Max (+7,258)",
+    "retroRuleHint": "Requires full current-year max paid first; max CHF 7,258/yr from 2025 gaps (executable 2026+).",
+    "chartTitle": "Staggered Withdrawal Tax (1 vs 2–5 Accounts)",
+    "chartLegendTax": "Withdrawal tax",
+    "chartLegendSaved": "Tax saved vs 1 acct",
+    "potLabel": "Projected Pillar 3a pot (CHF)",
+    "cantonLabel": "Canton benchmark",
+    "accountsLabel": "Stagger across accounts",
+    "acctUnit": "{n} accts",
+    "acctSingle": "1 acct",
+    "bdLumpSum": "1-acct lump-sum tax",
+    "bdStaggerTax": "{n}-acct staggered tax",
+    "bdWithdrawalSaved": "Withdrawal tax saved",
+    "bdPerAccount": "Per-account size",
+    "rateFmt": "{pct}% eff.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Switzerland 2025–2026 BSV constants: CHF 7,258 / 36,288). Not official tax, pension, or legal advice.",
+    "rulesHeading": "2025–2026 Swiss Pillar 3a Rules",
+    "rulesSummary": "Regular caps: CHF 7,258 with BVG (2nd pillar) or 20% of net AHV earned income up to CHF 36,288 without BVG. Retroactive buy-ins cover gaps from 2025 onward (executable from 2026 within a 10-year window), capped at CHF 7,258/year, requiring full current-year contribution first, AHV-liable income in both years, and a single payment per gap year.",
+    "staggerHeading": "Staggered Withdrawal & Canton Notes",
+    "staggerSummary": "All Pillar 3a & Pillar 2 capital payouts in the same calendar year are aggregated for progressive tax. Splitting across multiple 3a accounts and closing one per calendar year lowers progression. Strict cantons (e.g., GE) check multi-year spacing against avoidance.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built exclusively for Swiss Pillar 3a tax & staggered withdrawal planning (CH). Cantonal benchmark curves reflect single-filer, no-church-tax capital rates for ZG, ZH, VD, BE, GE, BS. Always verify exact figures with your cantonal tax office or pension foundation.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareText": "CH Pillar 3a: CHF {saved}/yr income tax saved (deduction CHF {deduct}) + CHF {staggerSaved} saved via {n}-account stagger in {canton}.",
+    "summaryTemplate": "CH Pillar 3a Tax & Stagger ({bvg})\nNet income: CHF {income} · Marginal rate: {rate}%\nAnnual deduction: CHF {deduct} (Regular {reg} + Retro {retro})\nEst. annual income tax saved: CHF {saved}\nStaggered withdrawal ({canton}, pot CHF {pot}, {n} accts): Tax CHF {staggerTax} vs Lump sum CHF {lumpTax} → Save CHF {staggerSaved}"
+  },
+  "de": {
+    "name": "Deutsch (CH)",
+    "appTitle": "Säule 3a: Steuern & Staffelbezug",
+    "regionBadge": "Nur Schweiz",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe & Regeln 2025–26",
+    "close": "Schließen",
+    "heroLabel": "Jährliche Einkommenssteuer-Ersparnis",
+    "statusRegular": "2025–26 Regulär",
+    "statusWithRetro": "2025–26 + Nachzahlung",
+    "statusLowIncome": "Einkommensbegrenzt",
+    "deductionBreakdown": "Max. Abzug: {total} (Regulär {reg} + Einkauf {retro})",
+    "staggerHeroLabel": "Ersparnis durch Staffelbezug",
+    "staggerHeroSub": "{n} Konten vs. Einmalbezug ({canton})",
+    "bvgLabel": "2. Säule (BVG / Pensionskasse)",
+    "bvgWith": "Mit BVG (max. CHF 7'258)",
+    "bvgWithout": "Ohne BVG (20%, max. CHF 36'288)",
+    "incomeLabel": "Nettoerwerbseinkommen (CHF/Jahr)",
+    "incomeHint": "20%-Limit ohne BVG: {cap}",
+    "marginalLabel": "Grenzsteuersatz (%)",
+    "marginalHint": "Bund + Kanton + Gemeinde gesamt",
+    "retroLabel": "Nachträglicher Einkauf ab 2025 (CHF)",
+    "retroOff": "Aus (CHF 0)",
+    "retroHalf": "Halb (+3'629)",
+    "retroMax": "Max (+7'258)",
+    "retroRuleHint": "Voraussetzung: voller regulärer Jahresbeitrag bezahlt; max. CHF 7'258/Jahr für Lücken ab 2025 (ab 2026).",
+    "chartTitle": "Kapitalbezugssteuer (1 vs. 2–5 Konten)",
+    "chartLegendTax": "Bezugssteuer",
+    "chartLegendSaved": "Ersparnis vs. 1 Konto",
+    "potLabel": "Erwartetes 3a-Gesamtkapital (CHF)",
+    "cantonLabel": "Kantons-Richtwert",
+    "accountsLabel": "Auf Konten verteilen",
+    "acctUnit": "{n} Konten",
+    "acctSingle": "1 Konto",
+    "bdLumpSum": "Steuer bei 1 Konto",
+    "bdStaggerTax": "Steuer bei {n} Konten",
+    "bdWithdrawalSaved": "Ersparte Bezugssteuer",
+    "bdPerAccount": "Betrag pro Konto",
+    "rateFmt": "{pct}% eff.",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "copySummary": "Zusammenfassung kopieren",
+    "reset": "Zurücksetzen",
+    "copied": "Zusammenfassung kopiert.",
+    "copyFallback": "Kopieren fehlgeschlagen. Bitte Werte direkt markieren.",
+    "resetDone": "Eingaben zurückgesetzt.",
+    "undo": "Rückgängig",
+    "disclaimerShort": "Nur lokale Schätzung (Schweiz BSV 2025–2026: CHF 7'258 / 36'288). Keine offizielle Steuer- oder Rechtsberatung.",
+    "rulesHeading": "Regeln Säule 3a (2025–2026)",
+    "rulesSummary": "Regulärer Maximalabzug: CHF 7'258 mit BVG oder 20 % des Nettoerwerbseinkommens bis CHF 36'288 ohne BVG. Nachträgliche Einkäufe decken Beitragslücken ab 2025 (erstmals ab 2026 innerhalb von 10 Jahren), max. CHF 7'258/Jahr, erst nach vollem Jahresbeitrag, mit AHV-Einkommen in beiden Jahren und als Einmalzahlung pro Lückenjahr.",
+    "staggerHeading": "Staffelbezug & kantonale Praxis",
+    "staggerSummary": "Alle Kapitalbezüge aus 2. und 3a-Säule im selben Kalenderjahr werden für die Progression zusammengerechnet. Mehrere 3a-Konten über verschiedene Jahre verteilt zu beziehen senkt die Steuerlast. Strenge Kantone (z. B. GE) prüfen ausreichende Jahresabstände.",
+    "regionHeading": "Geltungsbereich & Haftungsausschluss",
+    "regionNotice": "Ausschließlich für die Schweizer Säule 3a konzipiert (CH). Die Kantonskurven zeigen Richtwerte (ledig, ohne Kirchensteuer) für ZG, ZH, VD, BE, GE, BS. Exakte Beträge stets mit Steueramt oder Vorsorgestiftung prüfen.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareText": "Säule 3a Schweiz: CHF {saved}/Jahr Einkommenssteuer gespart (Abzug CHF {deduct}) + CHF {staggerSaved} Ersparnis bei {n} Konten ({canton}).",
+    "summaryTemplate": "Säule 3a Schweiz ({bvg})\nNettoeinkommen: CHF {income} · Grenzsteuersatz: {rate}%\nJahresabzug: CHF {deduct} (Regulär {reg} + Einkauf {retro})\nGeschätzte Steuerersparnis/Jahr: CHF {saved}\nStaffelbezug ({canton}, Kapital CHF {pot}, {n} Konten): Steuer CHF {staggerTax} vs. Einmalbezug CHF {lumpTax} → Ersparnis CHF {staggerSaved}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official Swiss Pillar 3a constants (2025-2026 BSV / Federal Council ordinance)
+const PILLAR_3A_WITH_BVG = 7258;
+const PILLAR_3A_NO_BVG_MAX = 36288;
+const PILLAR_3A_NO_BVG_RATE = 0.20;
+const RETRO_BUYIN_ANNUAL_CAP = 7258;
+
+// Progressive combined (federal + cantonal + municipal) capital withdrawal marginal brackets.
+// Marginal rates strictly increase per bracket so staggered multi-year withdrawals always reduce or equal lump-sum tax.
+const CANTON_MODELS = Object.freeze({
+  ZG: Object.freeze({
+    code: 'ZG',
+    brackets: [
+      [25000, 0.024],
+      [50000, 0.040],
+      [100000, 0.058],
+      [200000, 0.059],
+      [300000, 0.060],
+      [Infinity, 0.062]
+    ]
+  }),
+  ZH: Object.freeze({
+    code: 'ZH',
+    brackets: [
+      [25000, 0.028],
+      [50000, 0.048],
+      [100000, 0.086],
+      [200000, 0.092],
+      [300000, 0.096],
+      [Infinity, 0.100]
+    ]
+  }),
+  VD: Object.freeze({
+    code: 'VD',
+    brackets: [
+      [25000, 0.036],
+      [50000, 0.056],
+      [100000, 0.094],
+      [200000, 0.096],
+      [300000, 0.098],
+      [Infinity, 0.102]
+    ]
+  }),
+  BE: Object.freeze({
+    code: 'BE',
+    brackets: [
+      [25000, 0.040],
+      [50000, 0.064],
+      [100000, 0.104],
+      [200000, 0.108],
+      [300000, 0.110],
+      [Infinity, 0.114]
+    ]
+  }),
+  GE: Object.freeze({
+    code: 'GE',
+    brackets: [
+      [25000, 0.044],
+      [50000, 0.072],
+      [100000, 0.116],
+      [200000, 0.120],
+      [300000, 0.124],
+      [Infinity, 0.128]
+    ]
+  }),
+  BS: Object.freeze({
+    code: 'BS',
+    brackets: [
+      [25000, 0.048],
+      [50000, 0.080],
+      [100000, 0.128],
+      [200000, 0.132],
+      [300000, 0.136],
+      [Infinity, 0.140]
+    ]
+  })
+});
+
+const VALID_CANTONS = new Set(Object.keys(CANTON_MODELS));
+const VALID_ACCOUNTS = new Set([1, 2, 3, 4, 5]);
+
+function clamp(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeConfig(raw = {}) {
+  const hasBvg = typeof raw.hasBvg === 'boolean' ? raw.hasBvg : true;
+  const netIncome = Math.round(clamp(raw.netIncome, 0, 500000, 110000));
+  const marginalRatePct = Math.round(clamp(raw.marginalRatePct, 5, 45, 26));
+  const retroBuyinChf = Math.round(clamp(raw.retroBuyinChf, 0, RETRO_BUYIN_ANNUAL_CAP, 0));
+  const totalPot = Math.round(clamp(raw.totalPot, 20000, 1000000, 300000));
+  const canton = VALID_CANTONS.has(raw.canton) ? raw.canton : 'ZH';
+  const accountsRaw = Math.round(Number(raw.accounts));
+  const accounts = VALID_ACCOUNTS.has(accountsRaw) ? accountsRaw : 4;
+  return {
+    schemaVersion: 1,
+    hasBvg,
+    netIncome,
+    marginalRatePct,
+    retroBuyinChf,
+    totalPot,
+    canton,
+    accounts
+  };
+}
+
+/**
+ * Compute ordinary annual Pillar 3a maximum contribution (CHF) for 2025-2026.
+ * With BVG (2nd pillar): CHF 7,258.
+ * Without BVG (self-employed): 20% of net AHV earned income, capped at CHF 36,288.
+ */
+function computeOrdinaryCap(hasBvg, netIncome) {
+  const income = Math.max(0, Number(netIncome) || 0);
+  if (hasBvg) {
+    return Math.min(PILLAR_3A_WITH_BVG, Math.round(income));
+  }
+  return Math.min(PILLAR_3A_NO_BVG_MAX, Math.round(income * PILLAR_3A_NO_BVG_RATE));
+}
+
+/**
+ * Compute progressive capital withdrawal tax (CHF) for a single-year taxable lump sum.
+ */
+function calcWithdrawalTax(amount, cantonCode = 'ZH') {
+  const sum = Math.max(0, Number(amount) || 0);
+  if (sum <= 0) return 0;
+  const model = CANTON_MODELS[VALID_CANTONS.has(cantonCode) ? cantonCode : 'ZH'];
+  let tax = 0;
+  let prev = 0;
+  for (const [upper, rate] of model.brackets) {
+    if (sum <= prev) break;
+    const slice = Math.min(sum, upper) - prev;
+    tax += slice * rate;
+    prev = upper;
+  }
+  return Math.round(tax);
+}
+
+/**
+ * Evaluate annual Pillar 3a tax deduction, 2025+ retroactive buy-in, and staggered withdrawal tax comparison.
+ */
+function evaluatePillar3a(rawConfig) {
+  const config = normalizeConfig(rawConfig);
+  const ordinaryCap = computeOrdinaryCap(config.hasBvg, config.netIncome);
+  // 2025+ rule: retroactive buy-in requires maxing current-year ordinary contribution first,
+  // and total retroactive buy-in in a single year is capped at CHF 7,258 (when ordinaryCap > 0).
+  const retroCap = ordinaryCap > 0 ? RETRO_BUYIN_ANNUAL_CAP : 0;
+  const appliedRetro = Math.min(retroCap, config.retroBuyinChf);
+  const totalDeductible = ordinaryCap + appliedRetro;
+
+  const rate = config.marginalRatePct / 100;
+  const ordinaryTaxSaved = Math.round(ordinaryCap * rate);
+  const retroTaxSaved = Math.round(appliedRetro * rate);
+  const annualTaxSaved = ordinaryTaxSaved + retroTaxSaved;
+
+  const lumpSumTax = calcWithdrawalTax(config.totalPot, config.canton);
+  const scenarios = [1, 2, 3, 4, 5].map(n => {
+    const perAccount = Math.round(config.totalPot / n);
+    const perAccountTax = calcWithdrawalTax(config.totalPot / n, config.canton);
+    const totalTax = perAccountTax * n;
+    const effectiveRatePct = config.totalPot > 0 ? (totalTax / config.totalPot) * 100 : 0;
+    const savedVsLump = Math.max(0, lumpSumTax - totalTax);
+    return {
+      accounts: n,
+      perAccount,
+      perAccountTax,
+      totalTax,
+      effectiveRatePct,
+      savedVsLump
+    };
+  });
+
+  const selectedScenario = scenarios.find(s => s.accounts === config.accounts) || scenarios[3];
+
+  return {
+    config,
+    ordinaryCap,
+    appliedRetro,
+    totalDeductible,
+    ordinaryTaxSaved,
+    retroTaxSaved,
+    annualTaxSaved,
+    lumpSumTax,
+    selectedScenario,
+    scenarios
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    PILLAR_3A_WITH_BVG,
+    PILLAR_3A_NO_BVG_MAX,
+    PILLAR_3A_NO_BVG_RATE,
+    RETRO_BUYIN_ANNUAL_CAP,
+    CANTON_MODELS,
+    normalizeConfig,
+    computeOrdinaryCap,
+    calcWithdrawalTax,
+    evaluatePillar3a
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'ch-pillar-3a.language';
+const stateKey = 'ch-pillar-3a.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  hasBvg: true,
+  netIncome: 110000,
+  marginalRatePct: 26,
+  retroBuyinChf: 0,
+  totalPot: 300000,
+  canton: 'ZH',
+  accounts: 4
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatChf(amount) {
+  const rounded = Math.round(amount);
+  const sep = currentLang() === 'de' ? '\'' : ',';
+  return 'CHF ' + String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+}
+
+function formatCompactChf(amount) {
+  const k = Math.round(amount / 1000);
+  return k + 'k';
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const moreApps = el('moreApps');
+  if (moreApps && t.moreAppsAria) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'ch-pillar-3a', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result) {
+  const svg = el('staggerSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 220;
+  const pad = { top: 26, right: 20, bottom: 32, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const { scenarios, lumpSumTax, config } = result;
+  const maxY = Math.max(1000, lumpSumTax * 1.15);
+  const yOf = val => pad.top + (1 - Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
+  const nodes = [];
+
+  // Horizontal gridlines (4 steps)
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY * i) / 4;
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    }, i === 0 ? '0' : formatCompactChf(val)));
+  }
+
+  const slotW = plotW / scenarios.length;
+  const barW = Math.min(54, slotW * 0.5);
+  const baseY = H - pad.bottom;
+  const code = currentLang();
+  const t = messages[code];
+
+  for (let i = 0; i < scenarios.length; i++) {
+    const s = scenarios[i];
+    const cx = pad.left + slotW * (i + 0.5);
+    const x = cx - barW / 2;
+    const isSelected = s.accounts === config.accounts;
+
+    const taxY = yOf(s.totalTax);
+    const taxH = Math.max(2, baseY - taxY);
+    const lumpY = yOf(lumpSumTax);
+
+    // Saved portion stacked above staggered tax up to lump-sum baseline
+    if (s.savedVsLump > 0) {
+      const savedH = Math.max(0, taxY - lumpY);
+      if (savedH > 0.5) {
+        nodes.push(svgEl('rect', {
+          x, y: lumpY, width: barW, height: savedH, rx: 4,
+          fill: '#d9a441', 'fill-opacity': isSelected ? 0.92 : 0.35
+        }));
+      }
+    }
+
+    // Staggered tax bar
+    nodes.push(svgEl('rect', {
+      x, y: taxY, width: barW, height: taxH, rx: 4,
+      fill: isSelected ? '#2f5746' : '#859c90',
+      stroke: isSelected ? '#252f28' : 'none',
+      'stroke-width': isSelected ? 1.5 : 0
+    }));
+
+    // Value label above bar (total tax)
+    nodes.push(svgEl('text', {
+      x: cx, y: Math.max(14, (s.savedVsLump > 0 ? lumpY : taxY) - 6),
+      'text-anchor': 'middle',
+      fill: isSelected ? '#252f28' : '#5b665e',
+      'font-size': isSelected ? 11.5 : 10.5,
+      'font-weight': isSelected ? 700 : 500
+    }, formatCompactChf(s.totalTax)));
+
+    // X-axis label
+    const acctLabel = s.accounts === 1
+      ? t.acctSingle
+      : t.acctUnit.replace('{n}', String(s.accounts));
+    nodes.push(svgEl('text', {
+      x: cx, y: H - 10,
+      'text-anchor': 'middle',
+      fill: isSelected ? '#2f5746' : '#5b665e',
+      'font-size': 11.5,
+      'font-weight': isSelected ? 700 : 500
+    }, acctLabel));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluatePillar3a(state);
+  state = result.config;
+
+  // Hero Card
+  const pill = el('statusPill');
+  const fullRegCap = state.hasBvg ? PILLAR_3A_WITH_BVG : PILLAR_3A_NO_BVG_MAX;
+  if (result.ordinaryCap < fullRegCap && result.ordinaryCap < PILLAR_3A_WITH_BVG) {
+    pill.dataset.status = 'low';
+    pill.textContent = t.statusLowIncome;
+  } else if (result.appliedRetro > 0) {
+    pill.dataset.status = 'retro';
+    pill.textContent = t.statusWithRetro;
+  } else {
+    pill.dataset.status = 'regular';
+    pill.textContent = t.statusRegular;
+  }
+
+  el('annualSavedValue').textContent = formatChf(result.annualTaxSaved);
+  el('deductionLine').textContent = t.deductionBreakdown
+    .replace('{total}', formatChf(result.totalDeductible))
+    .replace('{reg}', formatChf(result.ordinaryCap))
+    .replace('{retro}', formatChf(result.appliedRetro));
+
+  el('staggerSavedHero').textContent = formatChf(result.selectedScenario.savedVsLump);
+  el('staggerSub').textContent = t.staggerHeroSub
+    .replace('{n}', String(state.accounts))
+    .replace('{canton}', state.canton);
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-bvg]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.bvg === 'true') === state.hasBvg));
+  }
+  for (const btn of document.querySelectorAll('[data-retro]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.retro) === state.retroBuyinChf));
+  }
+  for (const btn of document.querySelectorAll('[data-canton]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.canton === state.canton));
+  }
+  for (const btn of document.querySelectorAll('[data-accts]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.accts) === state.accounts));
+  }
+
+  // Sync numeric inputs without clobbering active typing
+  const incInput = el('netIncome');
+  if (document.activeElement !== incInput) incInput.value = String(state.netIncome);
+  const noBvgCap = computeOrdinaryCap(false, state.netIncome);
+  el('incomeHint').textContent = t.incomeHint.replace('{cap}', formatChf(noBvgCap));
+
+  const rateInput = el('marginalRate');
+  if (document.activeElement !== rateInput) rateInput.value = String(state.marginalRatePct);
+
+  el('retroVal').textContent = formatChf(result.appliedRetro);
+  el('potVal').textContent = formatChf(state.totalPot);
+  el('totalPot').value = String(Math.min(800000, Math.max(40000, state.totalPot)));
+
+  // Breakdown grid
+  const lumpRate = state.totalPot > 0 ? (result.lumpSumTax / state.totalPot) * 100 : 0;
+  el('bdLumpTax').textContent = formatChf(result.lumpSumTax);
+  el('bdLumpRate').textContent = t.rateFmt.replace('{pct}', lumpRate.toFixed(1));
+
+  el('bdStaggerLabel').textContent = state.accounts === 1
+    ? t.bdLumpSum
+    : t.bdStaggerTax.replace('{n}', String(state.accounts));
+  el('bdStaggerTax').textContent = formatChf(result.selectedScenario.totalTax);
+  el('bdStaggerRate').textContent = t.rateFmt.replace('{pct}', result.selectedScenario.effectiveRatePct.toFixed(1));
+
+  el('bdSavedTax').textContent = formatChf(result.selectedScenario.savedVsLump);
+  el('bdPerAcct').textContent = formatChf(result.selectedScenario.perAccount);
+
+  renderChart(result);
+}
+
+// Event handlers
+for (const btn of document.querySelectorAll('[data-bvg]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, hasBvg: btn.dataset.bvg === 'true' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-retro]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, retroBuyinChf: Number(btn.dataset.retro) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-canton]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, canton: btn.dataset.canton });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-accts]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, accounts: Number(btn.dataset.accts) });
+    saveState();
+    render();
+  };
+}
+
+function updateIncome(next) {
+  state = normalizeConfig({ ...state, netIncome: next });
+  saveState();
+  render();
+}
+
+el('incomeDown').onclick = () => updateIncome(state.netIncome - 5000);
+el('incomeUp').onclick = () => updateIncome(state.netIncome + 5000);
+el('netIncome').oninput = () => {
+  const v = Number(el('netIncome').value);
+  if (Number.isFinite(v) && v >= 0) updateIncome(v);
+};
+el('netIncome').onblur = () => { el('netIncome').value = String(state.netIncome); };
+
+function updateRate(next) {
+  state = normalizeConfig({ ...state, marginalRatePct: next });
+  saveState();
+  render();
+}
+
+el('rateDown').onclick = () => updateRate(state.marginalRatePct - 1);
+el('rateUp').onclick = () => updateRate(state.marginalRatePct + 1);
+el('marginalRate').oninput = () => {
+  const v = Number(el('marginalRate').value);
+  if (Number.isFinite(v) && v >= 5) updateRate(v);
+};
+el('marginalRate').onblur = () => { el('marginalRate').value = String(state.marginalRatePct); };
+
+el('totalPot').oninput = () => {
+  state = normalizeConfig({ ...state, totalPot: Number(el('totalPot').value) });
+  saveState();
+  render();
+};
+
+function buildSummaryText() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluatePillar3a(state);
+  return t.summaryTemplate
+    .replace('{bvg}', state.hasBvg ? t.bvgWith : t.bvgWithout)
+    .replace('{income}', formatChf(state.netIncome))
+    .replace('{rate}', String(state.marginalRatePct))
+    .replace('{deduct}', formatChf(res.totalDeductible))
+    .replace('{reg}', formatChf(res.ordinaryCap))
+    .replace('{retro}', formatChf(res.appliedRetro))
+    .replace('{saved}', formatChf(res.annualTaxSaved))
+    .replace('{canton}', state.canton)
+    .replace('{pot}', formatChf(state.totalPot))
+    .replace('{n}', String(state.accounts))
+    .replace('{staggerTax}', formatChf(res.selectedScenario.totalTax))
+    .replace('{lumpTax}', formatChf(res.lumpSumTax))
+    .replace('{staggerSaved}', formatChf(res.selectedScenario.savedVsLump));
+}
+
+el('share').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluatePillar3a(state);
+  const text = t.shareText
+    .replace('{saved}', String(res.annualTaxSaved))
+    .replace('{deduct}', String(res.totalDeductible))
+    .replace('{staggerSaved}', String(res.selectedScenario.savedVsLump))
+    .replace('{n}', String(state.accounts))
+    .replace('{canton}', state.canton);
+  const shareUrl = location.protocol === 'file:' ? 'https://peterkuo.github.io/ch-pillar-3a/' : location.href.split('#')[0];
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: t.appTitle, text, url: shareUrl });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text + '\n' + shareUrl);
+      showToast(t.shareCopied);
+    } else {
+      showToast(t.shareFailed);
+    }
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(buildSummaryText());
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
