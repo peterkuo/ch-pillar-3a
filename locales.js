@@ -85,7 +85,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "shareText": "CH Pillar 3a: CHF {saved}/yr income tax saved (deduction CHF {deduct}) + CHF {staggerSaved} saved via {n}-account stagger in {canton}.",
-    "summaryTemplate": "CH Pillar 3a Tax & Stagger ({bvg})\nNet income: CHF {income} · Marginal rate: {rate}%\nAnnual deduction: CHF {deduct} (Regular {reg} + Retro {retro})\nEst. annual income tax saved: CHF {saved}\nStaggered withdrawal ({canton}, pot CHF {pot}, {n} accts): Tax CHF {staggerTax} vs Lump sum CHF {lumpTax} → Save CHF {staggerSaved}"
+    "summaryTemplate": "CH Pillar 3a Tax & Stagger ({bvg})\nNet income: CHF {income} · Marginal rate: {rate}%\nAnnual deduction: CHF {deduct} (Regular {reg} + Retro {retro})\nEst. annual income tax saved: CHF {saved}\nStaggered withdrawal ({canton}, pot CHF {pot}, {n} accts): Tax CHF {staggerTax} vs Lump sum CHF {lumpTax} → Save CHF {staggerSaved}",
+    "shareApp": "Share this app"
   },
   "de": {
     "name": "Deutsch (CH)",
@@ -169,7 +170,8 @@ const messages = {
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "shareText": "Säule 3a Schweiz: CHF {saved}/Jahr Einkommenssteuer gespart (Abzug CHF {deduct}) + CHF {staggerSaved} Ersparnis bei {n} Konten ({canton}).",
-    "summaryTemplate": "Säule 3a Schweiz ({bvg})\nNettoeinkommen: CHF {income} · Grenzsteuersatz: {rate}%\nJahresabzug: CHF {deduct} (Regulär {reg} + Einkauf {retro})\nGeschätzte Steuerersparnis/Jahr: CHF {saved}\nStaffelbezug ({canton}, Kapital CHF {pot}, {n} Konten): Steuer CHF {staggerTax} vs. Einmalbezug CHF {lumpTax} → Ersparnis CHF {staggerSaved}"
+    "summaryTemplate": "Säule 3a Schweiz ({bvg})\nNettoeinkommen: CHF {income} · Grenzsteuersatz: {rate}%\nJahresabzug: CHF {deduct} (Regulär {reg} + Einkauf {retro})\nGeschätzte Steuerersparnis/Jahr: CHF {saved}\nStaffelbezug ({canton}, Kapital CHF {pot}, {n} Konten): Steuer CHF {staggerTax} vs. Einmalbezug CHF {lumpTax} → Ersparnis CHF {staggerSaved}",
+    "shareApp": "Diese App teilen"
   }
 };
 
