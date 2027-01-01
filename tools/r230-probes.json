@@ -1,0 +1,299 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": "'",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "100'000.00",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "0.00",
+        0
+      ],
+      [
+        "7258.00",
+        725800
+      ],
+      [
+        "181440.00",
+        18144000
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "100000.123",
+        null
+      ]
+    ],
+    "basis": "CH-PILLAR-3A-CHF: Strict non-negative CHF Rappen parser (0.00..1000000.00, 2 decimal places, ungrouped, unsigned)"
+  },
+  "fields": {
+    "hasPillar2BvgField": {
+      "field": "hasPillar2Bvg",
+      "outputId": "max3aChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "no",
+        2000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "maybe",
+          null
+        ]
+      ],
+      "basis": "2nd Pillar BVG affiliation enum (yes / no)"
+    },
+    "netEarnedIncomeField": {
+      "field": "netEarnedIncomeChf",
+      "outputId": "max3aChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000.00",
+        500000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "100'000.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "Net AHV earned income in CHF (0.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "marginalTaxRateField": {
+      "field": "marginalTaxRatePct",
+      "outputId": "estimatedTaxSavingChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "30.00",
+        217740
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "50.01",
+          null
+        ],
+        [
+          "25.123",
+          null
+        ]
+      ],
+      "basis": "Combined marginal income tax rate percentage (0.00..50.00, <=2dp)"
+    },
+    "retroBuyinField": {
+      "field": "retroBuyinChf",
+      "outputId": "appliedRetroChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "7258.00",
+        725800
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "7258.01",
+          null
+        ],
+        [
+          "7'258.00",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ]
+      ],
+      "basis": "2025+ retroactive Pillar 3a buy-in in CHF (0.00..7258.00, ungrouped, <=2dp)"
+    },
+    "totalPotField": {
+      "field": "totalPotChf",
+      "outputId": "lumpSumTaxChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "100000.00",
+        620000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "300'000.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "Projected Pillar 3a capital pot in CHF (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "cantonField": {
+      "field": "canton",
+      "outputId": "lumpSumTaxChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "ZG",
+        1640000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "TI",
+          null
+        ],
+        [
+          "zh",
+          null
+        ]
+      ],
+      "basis": "Swiss canton capital withdrawal benchmark enum (ZG / ZH / VD / BE / GE / BS)"
+    },
+    "accountsField": {
+      "field": "accounts",
+      "outputId": "staggeredTotalTaxChf",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5",
+        1380000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "6",
+          null
+        ]
+      ],
+      "basis": "Number of staggered Pillar 3a accounts enum (1..5)"
+    }
+  },
+  "boundaries": {
+    "bvgIncomeCapBoundary": {
+      "field": "netEarnedIncomeChf",
+      "outputId": "max3aChf",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "7257.99",
+        725799
+      ],
+      "at": [
+        "7258.00",
+        725800
+      ],
+      "after": [
+        "7258.01",
+        725800
+      ],
+      "basis": "2026 BSV BVG ordinary cap CHF 7,258.00: income below cap limits deduction to earned income; at/above cap yields CHF 7,258.00"
+    },
+    "retroMaxBoundary": {
+      "field": "retroBuyinChf",
+      "outputId": "appliedRetroChf",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "7257.99",
+        725799
+      ],
+      "at": [
+        "7258.00",
+        725800
+      ],
+      "after": [
+        "7258.01",
+        null
+      ],
+      "basis": "2025+ retroactive buy-in annual statutory cap CHF 7,258.00 (rejects > 7258.00)"
+    },
+    "marginalRateMaxBoundary": {
+      "field": "marginalTaxRatePct",
+      "outputId": "estimatedTaxSavingChf",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "49.99",
+        362827
+      ],
+      "at": [
+        "50.00",
+        362900
+      ],
+      "after": [
+        "50.01",
+        null
+      ],
+      "basis": "Marginal tax rate upper bound 50.00%: 7258.00 * 50.00% = CHF 3,629.00; 50.01% rejected"
+    }
+  }
+}

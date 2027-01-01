@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ch-pillar-3a",
+  "defaultLang": "de-CH",
+  "accent": "#2f5746",
+  "accentSoft": "#e6eee9",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "6194f20d482e65aa74ef118bd1324d154f2286a3987112b44f5b9caf16448cbd",
+    "site.js": "ec6e7148597f33cf1cfb8d55ca9e73bbefeda33c0af75ba39b9fee611e3aee2b",
+    "download.js": "15bd4946a9b6e742a769ab5ea2baeee415cf09a5856ba242ecac03a0b74c82f3",
+    "style.css": "37c58ec8386cc240f3090186a87de347858a9af75ad979898b48a1247803f9a6"
+  }
+}

@@ -1,497 +1,477 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'ch-pillar-3a.language';
-const stateKey = 'ch-pillar-3a.state.v1';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-const toastText = el('toastText');
-const undoBtn = el('undoBtn');
+(() => {
+  const calc = globalThis.chPillar3aCalc;
+  const shell = globalThis.calcKitShell;
+  const desc = globalThis.CalculatorDescriptor;
+  if (!calc || !shell || !desc) return;
 
-const DEFAULT_STATE = Object.freeze({
-  schemaVersion: 1,
-  hasBvg: true,
-  netIncome: 110000,
-  marginalRatePct: 26,
-  retroBuyinChf: 0,
-  totalPot: 300000,
-  canton: 'ZH',
-  accounts: 4
-});
+  const { STORAGE_KEYS, PRESETS } = calc;
+  const FIELD_IDS = (desc.inputs || []).map(f => f.id);
+  const DEFAULT_STATE = Object.freeze(
+    Object.fromEntries((desc.inputs || []).map(f => [f.id, String(f.default)]))
+  );
+  const SUPPORTED_LANGS = ['de-CH', 'fr-CH', 'en', 'zh-TW'];
 
-let state = loadState();
-let lastUndoSnapshot = null;
-let toastTimer = 0;
-
-function showToast(message, options = {}) {
-  if (!toast || !toastText) return;
-  const durationMs = options.durationMs ?? 1800;
-  clearTimeout(toastTimer);
-  toastText.textContent = String(message ?? '');
-  if (options.canUndo && undoBtn) {
-    undoBtn.hidden = false;
-    toast.classList.add('has-action');
-  } else if (undoBtn) {
-    undoBtn.hidden = true;
-    toast.classList.remove('has-action');
-  }
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show', 'has-action');
-    if (undoBtn) undoBtn.hidden = true;
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
-  } catch {
-    return normalizeConfig(DEFAULT_STATE);
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
-  } catch {
-    // Ignore storage quota or private mode restrictions cleanly.
-  }
-}
-
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
-
-function currentLang() {
-  return choice || detectLanguage(navigator.languages, navigator.language);
-}
-
-function formatChf(amount) {
-  const rounded = Math.round(amount);
-  const sep = currentLang() === 'de' ? '\'' : ',';
-  return 'CHF ' + String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-}
-
-function formatCompactChf(amount) {
-  const k = Math.round(amount / 1000);
-  return k + 'k';
-}
-
-function translate() {
-  const code = currentLang();
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = 'ltr';
-  document.title = t.appTitle;
-  el('appTitle').textContent = t.appTitle;
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language', 'help', 'close']) {
-    const node = el(id);
-    if (node) node.setAttribute('aria-label', t[id]);
-  }
-  const moreApps = el('moreApps');
-  if (moreApps && t.moreAppsAria) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  for (const node of document.querySelectorAll('[data-text]')) {
-    const key = node.dataset.text;
-    if (Object.hasOwn(t, key)) node.textContent = t[key];
-  }
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'ch-pillar-3a', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
-  }
-  render();
-}
-
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null, '', url);
-  }
-  translate();
-};
-
-window.addEventListener('languagechange', () => { if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-
-function svgEl(tag, attrs = {}, text = '') {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  if (text) node.textContent = text;
-  return node;
-}
-
-function renderChart(result) {
-  const svg = el('staggerSvg');
-  if (!svg) return;
-  const W = 640;
-  const H = 220;
-  const pad = { top: 26, right: 20, bottom: 32, left: 56 };
-  const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
-
-  const { scenarios, lumpSumTax, config } = result;
-  const maxY = Math.max(1000, lumpSumTax * 1.15);
-  const yOf = val => pad.top + (1 - Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
-  const nodes = [];
-
-  // Horizontal gridlines (4 steps)
-  for (let i = 0; i <= 4; i++) {
-    const val = (maxY * i) / 4;
-    const y = yOf(val);
-    nodes.push(svgEl('line', {
-      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
-      stroke: '#e2e0d5', 'stroke-width': 1
-    }));
-    nodes.push(svgEl('text', {
-      x: pad.left - 8, y: y + 4,
-      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
-    }, i === 0 ? '0' : formatCompactChf(val)));
+  function createDefaultState() {
+    return { ...DEFAULT_STATE };
   }
 
-  const slotW = plotW / scenarios.length;
-  const barW = Math.min(54, slotW * 0.5);
-  const baseY = H - pad.bottom;
-  const code = currentLang();
-  const t = messages[code];
-
-  for (let i = 0; i < scenarios.length; i++) {
-    const s = scenarios[i];
-    const cx = pad.left + slotW * (i + 0.5);
-    const x = cx - barW / 2;
-    const isSelected = s.accounts === config.accounts;
-
-    const taxY = yOf(s.totalTax);
-    const taxH = Math.max(2, baseY - taxY);
-    const lumpY = yOf(lumpSumTax);
-
-    // Saved portion stacked above staggered tax up to lump-sum baseline
-    if (s.savedVsLump > 0) {
-      const savedH = Math.max(0, taxY - lumpY);
-      if (savedH > 0.5) {
-        nodes.push(svgEl('rect', {
-          x, y: lumpY, width: barW, height: savedH, rx: 4,
-          fill: '#d9a441', 'fill-opacity': isSelected ? 0.92 : 0.35
-        }));
+  const stateSchema = {
+    isValidV2: raw => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      for (const k of FIELD_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+        if (typeof raw[k] !== 'string') return false;
       }
+      return calc.compute(raw).ok === true;
+    },
+    runtimeToV2: rt => Object.fromEntries(FIELD_IDS.map(k => [k, String(rt[k] ?? '')])),
+    v2ToRuntime: v2 => Object.fromEntries(FIELD_IDS.map(k => [k, String(v2[k] ?? '')]))
+  };
+
+  const storage = shell.createStorageAdapter(STORAGE_KEYS, stateSchema);
+  let currentLang = 'de-CH';
+  let runtime = createDefaultState();
+  let drafts = {};
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let lastResult = null;
+
+  function getDict() {
+    const m = typeof messages !== 'undefined' ? messages : {};
+    return m[currentLang] || m['de-CH'] || {};
+  }
+
+  function formatChf(rappen, compactWhole = false) {
+    const n = Number(rappen);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    const abs = Math.round(Math.abs(n));
+    const whole = Math.floor(abs / 100);
+    const rem = abs % 100;
+    const sep = (currentLang === 'de-CH' || currentLang === 'fr-CH') ? "'" : ',';
+    const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    if (compactWhole && rem === 0) {
+      return (neg ? '-CHF ' : 'CHF ') + grouped;
+    }
+    return (neg ? '-CHF ' : 'CHF ') + grouped + '.' + String(rem).padStart(2, '0');
+  }
+
+  function formatBps(bps) {
+    const n = Number(bps);
+    if (!Number.isFinite(n)) return '—';
+    return (n / 100).toFixed(2) + '%';
+  }
+
+  function normalizeLang(raw) {
+    if (!raw || typeof raw !== 'string') return 'de-CH';
+    if (SUPPORTED_LANGS.includes(raw)) return raw;
+    const lower = raw.toLowerCase();
+    if (lower.startsWith('de')) return 'de-CH';
+    if (lower.startsWith('fr')) return 'fr-CH';
+    if (lower.startsWith('zh')) return 'zh-TW';
+    if (lower.startsWith('en')) return 'en';
+    return 'de-CH';
+  }
+
+  function setLang(lang, persist = true) {
+    currentLang = normalizeLang(lang);
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = 'ltr';
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    if (persist) storage.safeSet(STORAGE_KEYS.lang, currentLang);
+    const d = getDict();
+    if (d.title) document.title = d.title;
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const k = el.dataset.text;
+      if (k && d[k]) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-title]').forEach(el => {
+      const k = el.dataset.title;
+      if (k && d[k]) el.title = d[k];
+    });
+    render();
+  }
+
+  function armUndo(prevRuntime, prevDrafts) {
+    undoSnapshot = { runtime: { ...prevRuntime }, drafts: { ...prevDrafts } };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoSnapshot = null; renderAlerts(); }, 8000);
+  }
+
+  function syncInputsToDom() {
+    const st = storage.getState();
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = Object.prototype.hasOwnProperty.call(drafts, id) ? drafts[id] : runtime[id];
+      if (el.value !== String(val)) el.value = String(val);
+      el.setAttribute('aria-invalid', Object.prototype.hasOwnProperty.call(drafts, id) ? 'true' : 'false');
+    });
+
+    const toggle = document.getElementById('saveToggle');
+    if (toggle) toggle.checked = st.storageOptIn;
+    const hasSavedControls = st.storageOptIn || st.storageCorruptError || st.conflictPending || st.clearFailedError;
+    const clearBtn = document.getElementById('clearSavedBtn');
+    const confirmBtn = document.getElementById('confirmClearBtn');
+    const cancelBtn = document.getElementById('cancelClearBtn');
+    if (clearBtn) clearBtn.hidden = !hasSavedControls || st.pendingClearConfirm;
+    if (confirmBtn) confirmBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+    if (cancelBtn) cancelBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+  }
+
+  function renderAlerts() {
+    const host = document.getElementById('alertHost');
+    if (!host) return;
+    host.textContent = '';
+    const d = getDict();
+    const st = storage.getState();
+
+    if (undoSnapshot) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.undoNotice;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-sm';
+      btn.textContent = d.undoBtn;
+      btn.addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        runtime = { ...undoSnapshot.runtime };
+        drafts = { ...undoSnapshot.drafts };
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        if (Object.keys(drafts).length === 0 && storage.getState().storageOptIn) {
+          storage.writeStateV2(runtime, false);
+        }
+        render();
+      });
+      box.append(p, btn);
+      host.appendChild(box);
     }
 
-    // Staggered tax bar
-    nodes.push(svgEl('rect', {
-      x, y: taxY, width: barW, height: taxH, rx: 4,
-      fill: isSelected ? '#2f5746' : '#859c90',
-      stroke: isSelected ? '#252f28' : 'none',
-      'stroke-width': isSelected ? 1.5 : 0
-    }));
+    if (Object.keys(drafts).length > 0) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      box.textContent = d.invalidNotice;
+      host.appendChild(box);
+    }
 
-    // Value label above bar (total tax)
-    nodes.push(svgEl('text', {
-      x: cx, y: Math.max(14, (s.savedVsLump > 0 ? lumpY : taxY) - 6),
-      'text-anchor': 'middle',
-      fill: isSelected ? '#252f28' : '#5b665e',
-      'font-size': isSelected ? 11.5 : 10.5,
-      'font-weight': isSelected ? 700 : 500
-    }, formatCompactChf(s.totalTax)));
+    if (st.conflictPending) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.conflictNotice;
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn-sm';
+      reloadBtn.textContent = d.conflictReload;
+      reloadBtn.addEventListener('click', () => {
+        const res = storage.resolveConflictReload();
+        if (res.ok && res.runtime) {
+          runtime = res.runtime;
+          drafts = {};
+        }
+        render();
+      });
+      const owBtn = document.createElement('button');
+      owBtn.type = 'button';
+      owBtn.className = 'btn-sm';
+      owBtn.textContent = d.conflictOverwrite;
+      owBtn.addEventListener('click', () => {
+        storage.resolveConflictOverwrite(runtime);
+        render();
+      });
+      box.append(p, reloadBtn, owBtn);
+      host.appendChild(box);
+    }
 
-    // X-axis label
-    const acctLabel = s.accounts === 1
-      ? t.acctSingle
-      : t.acctUnit.replace('{n}', String(s.accounts));
-    nodes.push(svgEl('text', {
-      x: cx, y: H - 10,
-      'text-anchor': 'middle',
-      fill: isSelected ? '#2f5746' : '#5b665e',
-      'font-size': 11.5,
-      'font-weight': isSelected ? 700 : 500
-    }, acctLabel));
+    if (st.storageCorruptError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.corruptNotice;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-sm';
+      btn.textContent = d.clearCorruptOnly;
+      btn.addEventListener('click', () => {
+        storage.clearAllAppStorage();
+        render();
+      });
+      box.append(p, btn);
+      host.appendChild(box);
+    }
+
+    if (st.clearFailedError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      box.textContent = d.clearFailedNotice;
+      host.appendChild(box);
+    }
   }
 
-  svg.replaceChildren(...nodes);
-}
-
-function render() {
-  const code = currentLang();
-  const t = messages[code];
-  const result = evaluatePillar3a(state);
-  state = result.config;
-
-  // Hero Card
-  const pill = el('statusPill');
-  const fullRegCap = state.hasBvg ? PILLAR_3A_WITH_BVG : PILLAR_3A_NO_BVG_MAX;
-  if (result.ordinaryCap < fullRegCap && result.ordinaryCap < PILLAR_3A_WITH_BVG) {
-    pill.dataset.status = 'low';
-    pill.textContent = t.statusLowIncome;
-  } else if (result.appliedRetro > 0) {
-    pill.dataset.status = 'retro';
-    pill.textContent = t.statusWithRetro;
-  } else {
-    pill.dataset.status = 'regular';
-    pill.textContent = t.statusRegular;
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
   }
 
-  el('annualSavedValue').textContent = formatChf(result.annualTaxSaved);
-  el('deductionLine').textContent = t.deductionBreakdown
-    .replace('{total}', formatChf(result.totalDeductible))
-    .replace('{reg}', formatChf(result.ordinaryCap))
-    .replace('{retro}', formatChf(result.appliedRetro));
-
-  el('staggerSavedHero').textContent = formatChf(result.selectedScenario.savedVsLump);
-  el('staggerSub').textContent = t.staggerHeroSub
-    .replace('{n}', String(state.accounts))
-    .replace('{canton}', state.canton);
-
-  // Active button states
-  for (const btn of document.querySelectorAll('[data-bvg]')) {
-    btn.setAttribute('aria-pressed', String((btn.dataset.bvg === 'true') === state.hasBvg));
-  }
-  for (const btn of document.querySelectorAll('[data-retro]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.retro) === state.retroBuyinChf));
-  }
-  for (const btn of document.querySelectorAll('[data-canton]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.canton === state.canton));
-  }
-  for (const btn of document.querySelectorAll('[data-accts]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.accts) === state.accounts));
+  function setActionsEnabled(enabled) {
+    ['copyBtn', 'csvBtn', 'shareBtn', 'printBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !enabled;
+    });
   }
 
-  // Sync numeric inputs without clobbering active typing
-  const incInput = el('netIncome');
-  if (document.activeElement !== incInput) incInput.value = String(state.netIncome);
-  const noBvgCap = computeOrdinaryCap(false, state.netIncome);
-  el('incomeHint').textContent = t.incomeHint.replace('{cap}', formatChf(noBvgCap));
+  function clearOutputs() {
+    lastResult = null;
+    setActionsEnabled(false);
+    [
+      'msMax3aVal', 'msTaxSaveVal', 'msStaggerVal',
+      'kpiMax3aVal', 'kpiTaxSaveVal', 'kpiTotalDedVal', 'kpiStaggerSaveVal',
+      'rowStatutoryCapVal', 'rowMax3aVal', 'rowOrdTaxSaveVal',
+      'rowRetroAppliedVal', 'rowRetroTaxSaveVal', 'rowTotalTaxSaveVal',
+      'rowNetCostVal', 'rowPerAcctVal', 'rowLumpTaxVal', 'rowStaggerTaxVal', 'rowStaggerSaveVal'
+    ].forEach(id => setText(id, '—'));
+    const sb = document.getElementById('statusBanner');
+    if (sb) { sb.textContent = ''; sb.className = 'status-banner'; }
+  }
 
-  const rateInput = el('marginalRate');
-  if (document.activeElement !== rateInput) rateInput.value = String(state.marginalRatePct);
+  function render() {
+    syncInputsToDom();
+    renderAlerts();
 
-  el('retroVal').textContent = formatChf(result.appliedRetro);
-  el('potVal').textContent = formatChf(state.totalPot);
-  el('totalPot').value = String(Math.min(800000, Math.max(40000, state.totalPot)));
-
-  // Breakdown grid
-  const lumpRate = state.totalPot > 0 ? (result.lumpSumTax / state.totalPot) * 100 : 0;
-  el('bdLumpTax').textContent = formatChf(result.lumpSumTax);
-  el('bdLumpRate').textContent = t.rateFmt.replace('{pct}', lumpRate.toFixed(1));
-
-  el('bdStaggerLabel').textContent = state.accounts === 1
-    ? t.bdLumpSum
-    : t.bdStaggerTax.replace('{n}', String(state.accounts));
-  el('bdStaggerTax').textContent = formatChf(result.selectedScenario.totalTax);
-  el('bdStaggerRate').textContent = t.rateFmt.replace('{pct}', result.selectedScenario.effectiveRatePct.toFixed(1));
-
-  el('bdSavedTax').textContent = formatChf(result.selectedScenario.savedVsLump);
-  el('bdPerAcct').textContent = formatChf(result.selectedScenario.perAccount);
-
-  renderChart(result);
-}
-
-// Event handlers
-for (const btn of document.querySelectorAll('[data-bvg]')) {
-  btn.onclick = () => {
-    state = normalizeConfig({ ...state, hasBvg: btn.dataset.bvg === 'true' });
-    saveState();
-    render();
-  };
-}
-
-for (const btn of document.querySelectorAll('[data-retro]')) {
-  btn.onclick = () => {
-    state = normalizeConfig({ ...state, retroBuyinChf: Number(btn.dataset.retro) });
-    saveState();
-    render();
-  };
-}
-
-for (const btn of document.querySelectorAll('[data-canton]')) {
-  btn.onclick = () => {
-    state = normalizeConfig({ ...state, canton: btn.dataset.canton });
-    saveState();
-    render();
-  };
-}
-
-for (const btn of document.querySelectorAll('[data-accts]')) {
-  btn.onclick = () => {
-    state = normalizeConfig({ ...state, accounts: Number(btn.dataset.accts) });
-    saveState();
-    render();
-  };
-}
-
-function updateIncome(next) {
-  state = normalizeConfig({ ...state, netIncome: next });
-  saveState();
-  render();
-}
-
-el('incomeDown').onclick = () => updateIncome(state.netIncome - 5000);
-el('incomeUp').onclick = () => updateIncome(state.netIncome + 5000);
-el('netIncome').oninput = () => {
-  const v = Number(el('netIncome').value);
-  if (Number.isFinite(v) && v >= 0) updateIncome(v);
-};
-el('netIncome').onblur = () => { el('netIncome').value = String(state.netIncome); };
-
-function updateRate(next) {
-  state = normalizeConfig({ ...state, marginalRatePct: next });
-  saveState();
-  render();
-}
-
-el('rateDown').onclick = () => updateRate(state.marginalRatePct - 1);
-el('rateUp').onclick = () => updateRate(state.marginalRatePct + 1);
-el('marginalRate').oninput = () => {
-  const v = Number(el('marginalRate').value);
-  if (Number.isFinite(v) && v >= 5) updateRate(v);
-};
-el('marginalRate').onblur = () => { el('marginalRate').value = String(state.marginalRatePct); };
-
-el('totalPot').oninput = () => {
-  state = normalizeConfig({ ...state, totalPot: Number(el('totalPot').value) });
-  saveState();
-  render();
-};
-
-function buildSummaryText() {
-  const code = currentLang();
-  const t = messages[code];
-  const res = evaluatePillar3a(state);
-  return t.summaryTemplate
-    .replace('{bvg}', state.hasBvg ? t.bvgWith : t.bvgWithout)
-    .replace('{income}', formatChf(state.netIncome))
-    .replace('{rate}', String(state.marginalRatePct))
-    .replace('{deduct}', formatChf(res.totalDeductible))
-    .replace('{reg}', formatChf(res.ordinaryCap))
-    .replace('{retro}', formatChf(res.appliedRetro))
-    .replace('{saved}', formatChf(res.annualTaxSaved))
-    .replace('{canton}', state.canton)
-    .replace('{pot}', formatChf(state.totalPot))
-    .replace('{n}', String(state.accounts))
-    .replace('{staggerTax}', formatChf(res.selectedScenario.totalTax))
-    .replace('{lumpTax}', formatChf(res.lumpSumTax))
-    .replace('{staggerSaved}', formatChf(res.selectedScenario.savedVsLump));
-}
-
-el('share').onclick = async () => {
-  const code = currentLang();
-  const t = messages[code];
-  const res = evaluatePillar3a(state);
-  const text = t.shareText
-    .replace('{saved}', String(res.annualTaxSaved))
-    .replace('{deduct}', String(res.totalDeductible))
-    .replace('{staggerSaved}', String(res.selectedScenario.savedVsLump))
-    .replace('{n}', String(state.accounts))
-    .replace('{canton}', state.canton);
-  const shareUrl = location.protocol === 'file:' ? 'https://peterkuo.github.io/ch-pillar-3a/' : location.href.split('#')[0];
-  try {
-    if (navigator.share) {
-      await navigator.share({ title: t.appTitle, text, url: shareUrl });
+    if (Object.keys(drafts).length > 0) {
+      clearOutputs();
       return;
     }
-  } catch (err) {
-    if (err && err.name === 'AbortError') return;
+
+    const res = calc.compute(runtime);
+    if (!res || !res.ok) {
+      clearOutputs();
+      return;
+    }
+
+    lastResult = res;
+    setActionsEnabled(true);
+    const d = getDict();
+
+    // Mobile 360px summary strip (compact formatting to guarantee zero overflow)
+    setText('msMax3aVal', formatChf(res.max3aChf, true));
+    setText('msTaxSaveVal', formatChf(res.totalAnnualTaxSavingChf, true));
+    setText('msStaggerVal', formatChf(res.staggerTaxSavedChf, true));
+
+    // KPI grid
+    setText('kpiMax3aVal', formatChf(res.max3aChf));
+    setText('kpiTaxSaveVal', formatChf(res.totalAnnualTaxSavingChf));
+    setText('kpiTotalDedVal', formatChf(res.totalDeductibleChf));
+    setText('kpiStaggerSaveVal', formatChf(res.staggerTaxSavedChf));
+
+    // Breakdown table
+    setText('rowStatutoryCapVal', formatChf(res.statutoryCapChf));
+    setText('rowMax3aVal', formatChf(res.max3aChf));
+    setText('rowOrdTaxSaveVal', formatChf(res.estimatedTaxSavingChf));
+    setText('rowRetroAppliedVal', formatChf(res.appliedRetroChf));
+    setText('rowRetroTaxSaveVal', formatChf(res.retroTaxSavingChf));
+    setText('rowTotalTaxSaveVal', formatChf(res.totalAnnualTaxSavingChf));
+    setText('rowNetCostVal', formatChf(res.netOutOfPocketChf));
+    setText('rowPerAcctVal', formatChf(res.perAccountChf));
+    setText('rowLumpTaxVal', `${formatChf(res.lumpSumTaxChf)} (${formatBps(res.lumpSumEffRateBps)})`);
+    setText('rowStaggerTaxVal', `${formatChf(res.staggeredTotalTaxChf)} (${formatBps(res.staggerEffRateBps)})`);
+    setText('rowStaggerSaveVal', formatChf(res.staggerTaxSavedChf));
+
+    // Status banner
+    const sb = document.getElementById('statusBanner');
+    if (sb) {
+      if (res.max3aChf === 0) {
+        sb.textContent = d.statusZeroIncome;
+        sb.className = 'status-banner status-warn';
+      } else if (res.appliedRetroChf > 0) {
+        sb.textContent = d.statusWithRetro;
+        sb.className = 'status-banner status-ok';
+      } else if (res.isCapReached) {
+        sb.textContent = d.statusCapReached;
+        sb.className = 'status-banner status-ok';
+      } else {
+        sb.textContent = d.statusIncomeLimited;
+        sb.className = 'status-banner status-info';
+      }
+    }
   }
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text + '\n' + shareUrl);
-      showToast(t.shareCopied);
+
+  function onFieldInput(id, rawVal) {
+    const candidate = { ...runtime, ...drafts, [id]: String(rawVal) };
+    const testRes = calc.compute(candidate);
+    if (testRes && testRes.ok) {
+      runtime = candidate;
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
     } else {
-      showToast(t.shareFailed);
+      drafts[id] = String(rawVal);
     }
-  } catch {
-    showToast(t.shareFailed);
+    render();
   }
-};
 
-el('copySummary').onclick = async () => {
-  const t = messages[currentLang()];
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(buildSummaryText());
-      showToast(t.copied);
-    } else {
-      showToast(t.copyFallback);
-    }
-  } catch {
-    showToast(t.copyFallback);
+  function showToast(msg) {
+    const el = document.getElementById('toastStatus');
+    if (!el) return;
+    el.textContent = msg;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.textContent = ''; }, 3200);
   }
-};
 
-el('resetBtn').onclick = () => {
-  lastUndoSnapshot = { ...state };
-  state = normalizeConfig(DEFAULT_STATE);
-  saveState();
-  render();
-  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
-};
-
-undoBtn.onclick = () => {
-  if (!lastUndoSnapshot) return;
-  state = normalizeConfig(lastUndoSnapshot);
-  lastUndoSnapshot = null;
-  saveState();
-  render();
-  clearTimeout(toastTimer);
-  toast.classList.remove('show', 'has-action');
-  undoBtn.hidden = true;
-  if (typeof toast.hidePopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  function buildSummaryText() {
+    if (!lastResult) return '';
+    const d = getDict();
+    const r = lastResult;
+    const bvgLabel = runtime.hasPillar2Bvg === 'yes' ? d.bvgYes : d.bvgNo;
+    return [
+      `${d.appName} (2026 · ${runtime.canton})`,
+      `${d.lblBvg}: ${bvgLabel}`,
+      `${d.lblIncome}: CHF ${runtime.netEarnedIncomeChf} · ${d.lblMarginal}: ${runtime.marginalTaxRatePct}%`,
+      `${d.rowMax3a}: ${formatChf(r.max3aChf)}`,
+      `${d.rowRetroApplied}: ${formatChf(r.appliedRetroChf)}`,
+      `${d.rowTotalTaxSave}: ${formatChf(r.totalAnnualTaxSavingChf)}`,
+      `${d.rowStaggerSave} (${runtime.accounts}x, ${runtime.canton}): ${formatChf(r.staggerTaxSavedChf)}`
+    ].join('\n');
   }
-};
 
-// Global keyboard shortcut '?' to open Help when not typing in an input
-document.addEventListener('keydown', event => {
-  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (!dialog.open) {
-      event.preventDefault();
-      dialog.showModal();
-    }
+  function exportCsv() {
+    if (!lastResult) return;
+    const d = getDict();
+    const r = lastResult;
+    const rows = [
+      ['Field', 'Value'],
+      [d.lblBvg, runtime.hasPillar2Bvg === 'yes' ? d.bvgYes : d.bvgNo],
+      [d.lblIncome, runtime.netEarnedIncomeChf],
+      [d.lblMarginal, runtime.marginalTaxRatePct + '%'],
+      [d.lblRetro, runtime.retroBuyinChf],
+      [d.lblPot, runtime.totalPotChf],
+      [d.lblCanton, runtime.canton],
+      [d.lblAccounts, runtime.accounts],
+      [d.rowStatutoryCap, formatChf(r.statutoryCapChf)],
+      [d.rowMax3a, formatChf(r.max3aChf)],
+      [d.rowOrdTaxSave, formatChf(r.estimatedTaxSavingChf)],
+      [d.rowRetroApplied, formatChf(r.appliedRetroChf)],
+      [d.rowRetroTaxSave, formatChf(r.retroTaxSavingChf)],
+      [d.rowTotalTaxSave, formatChf(r.totalAnnualTaxSavingChf)],
+      [d.rowNetCost, formatChf(r.netOutOfPocketChf)],
+      [d.rowPerAcct, formatChf(r.perAccountChf)],
+      [d.rowLumpTax, formatChf(r.lumpSumTaxChf)],
+      [d.rowStaggerTax, formatChf(r.staggeredTotalTaxChf)],
+      [d.rowStaggerSave, formatChf(r.staggerTaxSavedChf)]
+    ];
+    shell.exportCsvFile('ch-pillar-3a-2026.csv', rows);
+    showToast(d.csvDone);
   }
-});
 
-// Global error boundary fallback
-window.addEventListener('error', () => {
-  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
-});
-window.addEventListener('unhandledrejection', () => {
-  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
-});
+  function boot() {
+    const relEl = document.getElementById('activeVersion');
+    if (relEl && typeof RELEASE === 'string') relEl.textContent = RELEASE;
 
-translate();
+    const savedLang = storage.safeGet(STORAGE_KEYS.lang);
+    const initialLang = (savedLang.ok && savedLang.value) ? normalizeLang(savedLang.value) : 'de-CH';
 
-;(() => {
-  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
-  if (!b || b.dataset.boundShareApp) return;
-  b.dataset.boundShareApp = '1';
-  b.addEventListener('click', async () => {
-    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
-    const title = document.title || '';
-    try {
-      if (navigator.share) { await navigator.share({ title, url: u }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
-  });
+    const booted = storage.bootFromStorage();
+    if (booted.restored && booted.runtime) runtime = booted.runtime;
+
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', e => onFieldInput(id, e.target.value));
+        el.addEventListener('change', e => onFieldInput(id, e.target.value));
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        armUndo(runtime, drafts);
+        runtime = { ...createDefaultState(), ...PRESETS[key] };
+        drafts = {};
+        if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+        render();
+      });
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      armUndo(runtime, drafts);
+      runtime = createDefaultState();
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+      render();
+    });
+
+    document.getElementById('langSelect')?.addEventListener('change', e => setLang(e.target.value, true));
+
+    document.getElementById('saveToggle')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (storage.getState().storageCorruptError) { e.target.checked = false; render(); return; }
+        storage.setPendingClearConfirm(false);
+        storage.writeStateV2(runtime, true);
+      } else {
+        e.target.checked = true;
+        storage.setPendingClearConfirm(true);
+      }
+      render();
+    });
+
+    document.getElementById('clearSavedBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(true);
+      render();
+    });
+    document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+      storage.clearAllAppStorage();
+      render();
+    });
+    document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(false);
+      render();
+    });
+
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    document.getElementById('closeManualCopyBtn')?.addEventListener('click', () => {
+      if (mBox) mBox.hidden = true;
+      if (mArea) mArea.value = '';
+    });
+
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (!text) return;
+      const ok = await shell.copyTextWithFallback(text, mBox, mArea);
+      showToast(ok ? getDict().copied : getDict().copyFailed);
+    });
+
+    document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
+
+    document.getElementById('shareBtn')?.addEventListener('click', async () => {
+      const url = shell.getCleanShareUrl('ch-pillar-3a', location);
+      const ok = await shell.copyTextWithFallback(url, mBox, mArea);
+      showToast(ok ? getDict().shared : getDict().copyFailed);
+    });
+
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    const dialog = document.getElementById('aboutDialog');
+    document.getElementById('aboutBtn')?.addEventListener('click', () => dialog?.showModal?.());
+    document.getElementById('closeAboutBtn')?.addEventListener('click', () => dialog?.close?.());
+
+    window.addEventListener('storage', e => {
+      if (storage.handleCrossTabStorageEvent(e)) render();
+    });
+
+    globalThis.webAppCanReload = () => {
+      const st = storage.getState();
+      return !st.dirtyUnsaved && !st.conflictPending && Object.keys(drafts).length === 0;
+    };
+    setLang(initialLang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

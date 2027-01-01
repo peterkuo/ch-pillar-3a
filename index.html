@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="de-CH" data-region="CH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="CH Pillar 3a Tax &amp; Stagger — offline Swiss Pillar 3a tax deduction, 2025+ retroactive buy-in, and staggered multi-account withdrawal tax savings calculator.">
+  <meta name="theme-color" content="#2f5746">
+  <meta name="description" content="Schweiz 2026 Säule 3a Rechner (BVV 3 Art. 7): Maximalabzug CHF 7'258 mit BVG oder 20% bis CHF 36'288 ohne BVG, exakte Rappen-Steuerersparnis, Nachzahlung ab 2025 und Staffelbezug über 1–5 Konten offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CH Pillar 3a Tax &amp; Stagger">
-  <meta property="og:description" content="Calculate Swiss 2025–2026 Pillar 3a income tax savings (CHF 7,258 / 36,288), 2025+ retroactive buy-ins, and staggered withdrawal tax progression offline.">
-  <title>CH Pillar 3a Tax &amp; Stagger</title>
+  <meta property="og:title" content="Säule 3a Schweiz 2026: Steuern &amp; Staffelbezug">
+  <meta property="og:description" content="Offizielle Schweizer Säule-3a-Maximalbeträge 2026 (CHF 7'258 / CHF 36'288), Rappen-genaue Steuerersparnis, Nachzahlung ab 2025 und kantonaler Staffelbezug (ZG, ZH, VD, BE, GE, BS).">
+  <title>Säule 3a Schweiz 2026: Steuern &amp; Staffelbezug</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,227 +29,220 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">CH Pillar 3a Tax &amp; Stagger</strong>
-          <span class="region-badge" data-text="regionBadge">CH Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 7v10M7 12h10" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Säule 3a Schweiz 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">BVV 3 Art. 7 · CHF 7'258 / 36'288 · Nachzahlung 2025+ · Staffelbezug</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Sprache">
+          <option value="de-CH" selected>DE-CH</option>
+          <option value="fr-CH">FR-CH</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ch-pillar-3a-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Annual income tax saved</span>
-        <span id="statusPill" class="status-pill" data-status="regular">2025–26 Regular Cap</span>
-      </div>
-      <div class="hero-metric">
-        <output id="annualSavedValue" dir="ltr">CHF 1,887</output>
-        <span id="deductionLine" class="sub-metric"></span>
-      </div>
-      <div class="hero-foot">
-        <div class="foot-left">
-          <span class="muted" data-text="staggerHeroLabel">Staggered withdrawal tax saved</span>
-          <small id="staggerSub" class="muted"></small>
-        </div>
-        <strong id="staggerSavedHero" class="num accent-text" dir="ltr">CHF 0</strong>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">BSV 2026 · BVV 3 Art. 7: CHF 7'258 mit BVG · 20% max. CHF 36'288 ohne BVG · Nachzahlung max. CHF 7'258/Jahr</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Säule 3a Kurzübersicht">
+      <div class="ms-item"><span data-text="msMax3a">Max. 3a</span><strong id="msMax3aVal">CHF 7'258</strong></div>
+      <div class="ms-item"><span data-text="msTaxSave">Steuern/J</span><strong id="msTaxSaveVal">CHF 1'814.50</strong></div>
+      <div class="ms-item"><span data-text="msStagger">Staffel</span><strong id="msStaggerVal">CHF 8'800</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="bvgLabel">2nd Pillar (BVG) status</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-bvg="true" data-text="bvgWith">With BVG (max CHF 7,258)</button>
-          <button type="button" class="mode-btn" data-bvg="false" data-text="bvgWithout">No BVG (20%, max CHF 36,288)</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Einkommen, BVG &amp; Staffelbezug (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
         </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="netIncome" class="label" data-text="incomeLabel">Net earned income (CHF/yr)</label>
-          <div class="stepper">
-            <button id="incomeDown" type="button" aria-label="-5,000">−5k</button>
-            <input id="netIncome" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="110000">
-            <button id="incomeUp" type="button" aria-label="+5,000">+5k</button>
+        <div class="preset-row" role="group" aria-label="Schnellbeispiele">
+          <button type="button" class="chip" data-preset="bvgEmployee" data-text="presetBvg">Angestellt (BVG)</button>
+          <button type="button" class="chip" data-preset="selfEmployed" data-text="presetSelf">Selbständig 100k</button>
+          <button type="button" class="chip" data-preset="bvgWithRetro" data-text="presetRetro">BVG + Nachzahlung</button>
+          <button type="button" class="chip" data-preset="selfEmployedCap" data-text="presetCap">Ohne BVG Max.</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="hasPillar2Bvg" data-text="lblBvg">2. Säule (BVG / Pensionskasse)</label>
+            <select id="hasPillar2Bvg" name="hasPillar2Bvg">
+              <option value="yes" data-text="bvgYes" selected>Mit BVG (max. CHF 7'258.00)</option>
+              <option value="no" data-text="bvgNo">Ohne BVG (20%, max. CHF 36'288.00)</option>
+            </select>
+            <small class="hint" data-text="hintBvg">Massgebend für den ordentlichen BSV-Maximalabzug 2026 (BVV 3 Art. 7).</small>
           </div>
-          <small id="incomeHint" class="muted num"></small>
-        </div>
 
-        <div class="field">
-          <label for="marginalRate" class="label" data-text="marginalLabel">Marginal tax rate (%)</label>
-          <div class="stepper">
-            <button id="rateDown" type="button" aria-label="-1%">−1%</button>
-            <input id="marginalRate" type="number" inputmode="numeric" min="5" max="45" step="1" value="26">
-            <button id="rateUp" type="button" aria-label="+1%">+1%</button>
+          <div class="field">
+            <label for="netEarnedIncomeChf" data-text="lblIncome">Nettoerwerbseinkommen (CHF)</label>
+            <input id="netEarnedIncomeChf" name="netEarnedIncomeChf" type="text" inputmode="decimal" autocomplete="off" value="100000.00">
+            <small class="hint" data-text="hintIncome">AHV-pflichtiges Nettoerwerbseinkommen (0–1'000'000 CHF, ohne Tausenderzeichen).</small>
           </div>
-          <small class="muted" data-text="marginalHint">Combined Fed + Canton + Commune</small>
-        </div>
-      </div>
 
-      <div class="field">
-        <div class="label-row">
-          <span class="label" data-text="retroLabel">2025+ Retroactive buy-in (CHF)</span>
-          <strong id="retroVal" class="num muted" dir="ltr">CHF 0</strong>
-        </div>
-        <div class="retro-row" role="group">
-          <button type="button" class="seg-btn" data-retro="0" data-text="retroOff">Off (CHF 0)</button>
-          <button type="button" class="seg-btn" data-retro="3629" data-text="retroHalf">Half (+3,629)</button>
-          <button type="button" class="seg-btn" data-retro="7258" data-text="retroMax">Max (+7,258)</button>
-        </div>
-        <small class="muted" data-text="retroRuleHint"></small>
-      </div>
-    </section>
-
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Staggered Withdrawal Tax (1 vs 2–5 Accounts)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-tax"></i><span data-text="chartLegendTax">Tax</span></span>
-          <span class="leg-item"><i class="swatch swatch-saved"></i><span data-text="chartLegendSaved">Saved</span></span>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <div class="label-row">
-            <label for="totalPot" class="label" data-text="potLabel">Projected Pillar 3a pot (CHF)</label>
-            <strong id="potVal" class="num muted" dir="ltr">CHF 300,000</strong>
+          <div class="field">
+            <label for="marginalTaxRatePct" data-text="lblMarginal">Grenzsteuersatz (%)</label>
+            <input id="marginalTaxRatePct" name="marginalTaxRatePct" type="text" inputmode="decimal" autocomplete="off" value="25.00">
+            <small class="hint" data-text="hintMarginal">Kombinierter Bund-, Kantons- und Gemeindegrenzsteuersatz (0.00–50.00%).</small>
           </div>
-          <input id="totalPot" type="range" min="40000" max="800000" step="10000" value="300000">
-        </div>
 
-        <div class="field">
-          <span class="label" data-text="cantonLabel">Canton benchmark</span>
-          <div class="canton-row" role="group">
-            <button type="button" class="pill-sm" data-canton="ZG">ZG</button>
-            <button type="button" class="pill-sm" data-canton="ZH">ZH</button>
-            <button type="button" class="pill-sm" data-canton="VD">VD</button>
-            <button type="button" class="pill-sm" data-canton="BE">BE</button>
-            <button type="button" class="pill-sm" data-canton="GE">GE</button>
-            <button type="button" class="pill-sm" data-canton="BS">BS</button>
+          <div class="field">
+            <label for="retroBuyinChf" data-text="lblRetro">Nachzahlung ab 2025 (CHF)</label>
+            <input id="retroBuyinChf" name="retroBuyinChf" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintRetro">Optionaler Einkauf für Lücken ab 2025 (max. CHF 7'258.00/Jahr bei vollem 3a-Beitrag).</small>
+          </div>
+
+          <div class="field">
+            <label for="totalPotChf" data-text="lblPot">Erwartetes 3a-Kapital (CHF)</label>
+            <input id="totalPotChf" name="totalPotChf" type="text" inputmode="decimal" autocomplete="off" value="300000.00">
+            <small class="hint" data-text="hintPot">Gesamtes 3a-Vorsorgekapital bei Bezug (0–5'000'000 CHF) für den Staffelvergleich.</small>
+          </div>
+
+          <div class="field">
+            <label for="canton" data-text="lblCanton">Kantons-Referenz (Bezug)</label>
+            <select id="canton" name="canton">
+              <option value="ZG" data-text="cantonZG">ZG — Zug</option>
+              <option value="ZH" data-text="cantonZH" selected>ZH — Zürich</option>
+              <option value="VD" data-text="cantonVD">VD — Vaud</option>
+              <option value="BE" data-text="cantonBE">BE — Bern</option>
+              <option value="GE" data-text="cantonGE">GE — Genève</option>
+              <option value="BS" data-text="cantonBS">BS — Basel-Stadt</option>
+            </select>
+            <small class="hint" data-text="hintCanton">Progressive Kapitalbezugssteuer-Referenz (ledig, ohne Kirchensteuer).</small>
+          </div>
+
+          <div class="field">
+            <label for="accounts" data-text="lblAccounts">Staffelbezug über Konten</label>
+            <select id="accounts" name="accounts">
+              <option value="1" data-text="acct1">1 Konto (Einmalbezug)</option>
+              <option value="2" data-text="acct2">2 Konten (2 Jahre)</option>
+              <option value="3" data-text="acct3">3 Konten (3 Jahre)</option>
+              <option value="4" data-text="acct4" selected>4 Konten (4 Jahre)</option>
+              <option value="5" data-text="acct5">5 Konten (5 Jahre)</option>
+            </select>
+            <small class="hint" data-text="hintAccounts">Auflösung je eines 3a-Kontos pro Kalenderjahr bricht die Steuerprogression.</small>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="accountsLabel">Stagger across accounts</span>
-        <div class="acct-row" role="group">
-          <button type="button" class="pill-sm" data-accts="1">1</button>
-          <button type="button" class="pill-sm" data-accts="2">2</button>
-          <button type="button" class="pill-sm" data-accts="3">3</button>
-          <button type="button" class="pill-sm" data-accts="4">4</button>
-          <button type="button" class="pill-sm" data-accts="5">5</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">In diesem Browser speichern</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="svg-wrap">
-        <svg id="staggerSvg" viewBox="0 0 640 220" role="img" aria-label="Staggered Pillar 3a withdrawal tax chart"></svg>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Säule 3a Abzug &amp; Steuerersparnis 2026</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 Drucken</button>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdLumpSum">1-acct lump-sum tax</span>
-          <strong id="bdLumpTax" class="num" dir="ltr">CHF 0</strong>
-          <small id="bdLumpRate" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span id="bdStaggerLabel">4-acct staggered tax</span>
-          <strong id="bdStaggerTax" class="num" dir="ltr">CHF 0</strong>
-          <small id="bdStaggerRate" class="muted num" dir="ltr"></small>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdWithdrawalSaved">Withdrawal tax saved</span>
-          <strong id="bdSavedTax" class="num accent-text" dir="ltr">CHF 0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdPerAccount">Per-account size</span>
-          <strong id="bdPerAcct" class="num" dir="ltr">CHF 0</strong>
-        </div>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="action-row">
-        <button id="share" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span data-text="share">Share</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiMax3a">Ordentlicher 3a-Maximalabzug</span>
+            <strong id="kpiMax3aVal" class="kpi-value">CHF 7'258.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxSave">Jährliche Steuerersparnis</span>
+            <strong id="kpiTaxSaveVal" class="kpi-value">CHF 1'814.50</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTotalDed">Gesamtabzug (inkl. Nachzahlung)</span>
+            <strong id="kpiTotalDedVal" class="kpi-value">CHF 7'258.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiStaggerSave">Ersparnis Staffelbezug</span>
+            <strong id="kpiStaggerSaveVal" class="kpi-value">CHF 8'800.00</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Aufschlüsselung 2026 &amp; Kapitalbezug</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowStatutoryCap">BSV-Jahresmaximum 2026 (Limit)</dt><dd id="rowStatutoryCapVal">—</dd></div>
+            <div><dt data-text="rowMax3a">Ordentlicher 3a-Abzug (BVV 3 Art. 7)</dt><dd id="rowMax3aVal">—</dd></div>
+            <div><dt data-text="rowOrdTaxSave">Steuerersparnis ordentlicher Beitrag</dt><dd id="rowOrdTaxSaveVal">—</dd></div>
+            <div><dt data-text="rowRetroApplied">Angerechnete Nachzahlung (2025+)</dt><dd id="rowRetroAppliedVal">—</dd></div>
+            <div><dt data-text="rowRetroTaxSave">Steuerersparnis Nachzahlung</dt><dd id="rowRetroTaxSaveVal">—</dd></div>
+            <div><dt data-text="rowTotalTaxSave">Gesamte jährliche Einkommenssteuer-Ersparnis</dt><dd id="rowTotalTaxSaveVal">—</dd></div>
+            <div><dt data-text="rowNetCost">Netto-Eigenaufwand nach Steuern</dt><dd id="rowNetCostVal">—</dd></div>
+            <div><dt data-text="rowPerAcct">Kapital pro 3a-Konto</dt><dd id="rowPerAcctVal">—</dd></div>
+            <div><dt data-text="rowLumpTax">Kapitalbezugssteuer Einmalbezug (1 Konto)</dt><dd id="rowLumpTaxVal">—</dd></div>
+            <div><dt data-text="rowStaggerTax">Kapitalbezugssteuer Staffelbezug</dt><dd id="rowStaggerTaxVal">—</dd></div>
+            <div><dt data-text="rowStaggerSave">Bezugssteuer-Ersparnis durch Staffelung</dt><dd id="rowStaggerSaveVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schliessen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Rechtsgrundlagen (2026) &amp; Hinweise</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html" target="_blank" rel="noopener noreferrer">BSV / Admin.ch — Gebundene Selbstvorsorge (Säule 3a) Maximalbeträge 2026 (BVV 3 Art. 7: CHF 7'258 mit PK / 20% max. CHF 36'288 ohne PK)</a></li>
+        <li><a href="https://www.ch.ch/en/retirement/old-age-pension/the-3rd-pillar/" target="_blank" rel="noopener noreferrer">ch.ch — Pillar 3a Private Pension: Annual Tax-Deductible Contribution Limits &amp; 2025+ Retroactive Buy-In</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; 2025–26 Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">2025–2026 Swiss Pillar 3a Rules</h3>
-      <p data-text="rulesSummary"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="staggerHeading">Staggered Withdrawal &amp; Canton Notes</h3>
-      <p data-text="staggerSummary"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schliessen</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ch-pillar-3a-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ch-pillar-3a.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-pillar-3a&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v004",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "瑞士 2026 Säule 3a（Pillar 3a）法定最高扣除額（BVV 3 Art. 7：有 BVG 上限 CHF 7,258.00、無 BVG 淨所得 20% 上限 CHF 36,288.00）、精確 Rappen 分位節稅試算、2025+ 追溯補繳（上限 CHF 7,258.00）與六大代表邦（ZG/ZH/VD/BE/GE/BS）1–5 帳戶分年提領累進稅率比較之四語（de-CH/fr-CH/en/zh-TW）桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置瑞士法規試算工具，支援桌機鍵鼠、手機觸控與離線單檔",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ch-pillar-3a-2026",
+      "name": "輸入 BVG 狀態、AHV 淨所得、邊際稅率、2025+ 追溯補繳、預期 3a 總額、代表邦與分年提領帳戶數，即時試算 2026 年最高扣除額、年省所得稅（精確 Rappen）、分年提領節稅與匯出 CSV／A4",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": { "min": [360, 740], "sample": [390, 844], "max": [1024, 1366] },
+          "dpr": [1],
+          "minimum": "360px 手機首屏行動摘要條（.mobile-summary-strip）零溢位與零省略號截斷，清楚呈現 2026 最高扣除額、年省稅額與分年提領省稅",
+          "fallback": "保留完整數值輸入、四組情境預設、CSV 匯出與純文字複製區",
+          "reason": "瑞士受薪族與自雇者於手機快速核對 2026 Säule 3a 扣除上限與節稅額"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": { "min": [740, 360], "sample": [844, 390], "max": [1366, 1024] },
+          "dpr": [1],
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": ["mouse", "keyboard"],
+          "hardware": [],
+          "orientation": "any",
+          "css": { "min": [640, 480], "sample": [1280, 800], "max": [1920, 1080] },
+          "dpr": [1],
+          "minimum": "1280×800 桌機雙欄一屏收盡，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 2026 BSV 扣除額、追溯補繳與 6 邦分年提領稅負"
+        }
+      ]
+    }
+  ]
+}

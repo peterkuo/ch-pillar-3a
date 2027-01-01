@@ -1,0 +1,79 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "CH-PILLAR-3A-CHF: Strict non-negative CHF Rappen parser (0.00..1000000.00, 2 decimal places, ungrouped, unsigned)",
+      "regional": true
+    },
+    "hasPillar2BvgField": {
+      "kind": "field",
+      "basis": "2nd Pillar BVG affiliation enum (yes / no)",
+      "regional": true
+    },
+    "netEarnedIncomeField": {
+      "kind": "field",
+      "basis": "Net AHV earned income in CHF (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "marginalTaxRateField": {
+      "kind": "field",
+      "basis": "Combined marginal income tax rate percentage (0.00..50.00, <=2dp)",
+      "regional": true
+    },
+    "retroBuyinField": {
+      "kind": "field",
+      "basis": "2025+ retroactive Pillar 3a buy-in in CHF (0.00..7258.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "totalPotField": {
+      "kind": "field",
+      "basis": "Projected Pillar 3a capital pot in CHF (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "cantonField": {
+      "kind": "field",
+      "basis": "Swiss canton capital withdrawal benchmark enum (ZG / ZH / VD / BE / GE / BS)",
+      "regional": true
+    },
+    "accountsField": {
+      "kind": "field",
+      "basis": "Number of staggered Pillar 3a accounts enum (1..5)",
+      "regional": true
+    },
+    "bvgIncomeCapBoundary": {
+      "kind": "boundary",
+      "basis": "2026 BSV BVG ordinary cap CHF 7,258.00: income below cap limits deduction to earned income; at/above cap yields CHF 7,258.00",
+      "regional": true
+    },
+    "retroMaxBoundary": {
+      "kind": "boundary",
+      "basis": "2025+ retroactive buy-in annual statutory cap CHF 7,258.00 (rejects > 7258.00)",
+      "regional": true
+    },
+    "marginalRateMaxBoundary": {
+      "kind": "boundary",
+      "basis": "Marginal tax rate upper bound 50.00%: 7258.00 * 50.00% = CHF 3,629.00; 50.01% rejected",
+      "regional": true
+    }
+  }
+}

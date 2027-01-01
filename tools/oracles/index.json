@@ -1,0 +1,1302 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ch-pillar-3a",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": "'",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "100'000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "0.00",
+          0
+        ],
+        [
+          "7258.00",
+          725800
+        ],
+        [
+          "181440.00",
+          18144000
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "100000.123",
+          null
+        ]
+      ],
+      "basis": "CH-PILLAR-3A-CHF: Strict non-negative CHF Rappen parser (0.00..1000000.00, 2 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "hasPillar2BvgField": {
+        "field": "hasPillar2Bvg",
+        "outputId": "max3aChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "no",
+          2000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "true",
+            null
+          ],
+          [
+            "maybe",
+            null
+          ]
+        ],
+        "basis": "2nd Pillar BVG affiliation enum (yes / no)"
+      },
+      "netEarnedIncomeField": {
+        "field": "netEarnedIncomeChf",
+        "outputId": "max3aChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5000.00",
+          500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "100'000.00",
+            null
+          ],
+          [
+            "100000.123",
+            null
+          ]
+        ],
+        "basis": "Net AHV earned income in CHF (0.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "marginalTaxRateField": {
+        "field": "marginalTaxRatePct",
+        "outputId": "estimatedTaxSavingChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "30.00",
+          217740
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "50.01",
+            null
+          ],
+          [
+            "25.123",
+            null
+          ]
+        ],
+        "basis": "Combined marginal income tax rate percentage (0.00..50.00, <=2dp)"
+      },
+      "retroBuyinField": {
+        "field": "retroBuyinChf",
+        "outputId": "appliedRetroChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "7258.00",
+          725800
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "7258.01",
+            null
+          ],
+          [
+            "7'258.00",
+            null
+          ],
+          [
+            "100.123",
+            null
+          ]
+        ],
+        "basis": "2025+ retroactive Pillar 3a buy-in in CHF (0.00..7258.00, ungrouped, <=2dp)"
+      },
+      "totalPotField": {
+        "field": "totalPotChf",
+        "outputId": "lumpSumTaxChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "100000.00",
+          620000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "5000000.01",
+            null
+          ],
+          [
+            "300'000.00",
+            null
+          ],
+          [
+            "100000.123",
+            null
+          ]
+        ],
+        "basis": "Projected Pillar 3a capital pot in CHF (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "cantonField": {
+        "field": "canton",
+        "outputId": "lumpSumTaxChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "ZG",
+          1640000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "TI",
+            null
+          ],
+          [
+            "zh",
+            null
+          ]
+        ],
+        "basis": "Swiss canton capital withdrawal benchmark enum (ZG / ZH / VD / BE / GE / BS)"
+      },
+      "accountsField": {
+        "field": "accounts",
+        "outputId": "staggeredTotalTaxChf",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5",
+          1380000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "6",
+            null
+          ]
+        ],
+        "basis": "Number of staggered Pillar 3a accounts enum (1..5)"
+      }
+    },
+    "boundaries": {
+      "bvgIncomeCapBoundary": {
+        "field": "netEarnedIncomeChf",
+        "outputId": "max3aChf",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "7257.99",
+          725799
+        ],
+        "at": [
+          "7258.00",
+          725800
+        ],
+        "after": [
+          "7258.01",
+          725800
+        ],
+        "basis": "2026 BSV BVG ordinary cap CHF 7,258.00: income below cap limits deduction to earned income; at/above cap yields CHF 7,258.00"
+      },
+      "retroMaxBoundary": {
+        "field": "retroBuyinChf",
+        "outputId": "appliedRetroChf",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "7257.99",
+          725799
+        ],
+        "at": [
+          "7258.00",
+          725800
+        ],
+        "after": [
+          "7258.01",
+          null
+        ],
+        "basis": "2025+ retroactive buy-in annual statutory cap CHF 7,258.00 (rejects > 7258.00)"
+      },
+      "marginalRateMaxBoundary": {
+        "field": "marginalTaxRatePct",
+        "outputId": "estimatedTaxSavingChf",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "49.99",
+          362827
+        ],
+        "at": [
+          "50.00",
+          362900
+        ],
+        "after": [
+          "50.01",
+          null
+        ],
+        "basis": "Marginal tax rate upper bound 50.00%: 7258.00 * 50.00% = CHF 3,629.00; 50.01% rejected"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "statutoryCapChf": 725800,
+        "isCapReached": true,
+        "appliedRetroChf": 0,
+        "totalDeductibleChf": 725800,
+        "estimatedTaxSavingChf": 181450,
+        "retroTaxSavingChf": 0,
+        "totalAnnualTaxSavingChf": 181450,
+        "netOutOfPocketChf": 544350,
+        "perAccountChf": 7500000,
+        "lumpSumTaxChf": 2500000,
+        "perAccountTaxChf": 405000,
+        "staggeredTotalTaxChf": 1620000,
+        "staggerTaxSavedChf": 880000,
+        "lumpSumEffRateBps": 833,
+        "staggerEffRateBps": 540
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1 & 5: With BVG, CHF 100k income, 25% marginal -> max 7,258.00, tax saving 1,814.50 — With BVG max CHF 7,258.00 * 25% = CHF 1,814.50 exact (fixes legacy CHF 1,815 rounding); ZH 300k 4-acct saves 8,800.00"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 2000000,
+        "statutoryCapChf": 3628800,
+        "isCapReached": false,
+        "estimatedTaxSavingChf": 500000,
+        "totalAnnualTaxSavingChf": 500000,
+        "netOutOfPocketChf": 1500000
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Without BVG, CHF 100k net income -> 20% = CHF 20,000.00 — 20% of CHF 100,000 = CHF 20,000.00; 25% marginal tax saving = CHF 5,000.00"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "200000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 3628800,
+        "statutoryCapChf": 3628800,
+        "isCapReached": true,
+        "estimatedTaxSavingChf": 907200,
+        "totalAnnualTaxSavingChf": 907200,
+        "netOutOfPocketChf": 2721600
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Without BVG, CHF 200k net income -> capped at CHF 36,288.00 — 20% of 200k = 40k capped at 36,288.00; 25% saving = 9,072.00"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "181440.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 3628800,
+        "isCapReached": true,
+        "estimatedTaxSavingChf": 907200
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Without BVG, exact break-even CHF 181,440.00 -> 20% = CHF 36,288.00 — 181,440.00 * 20% = exact CHF 36,288.00 cap"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "181439.95",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 3628799,
+        "isCapReached": false
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Without BVG just below break-even CHF 181,439.95 -> 20% = CHF 36,287.99 — 181,439.95 * 20% = CHF 36,287.99 (1 Rappen below cap)"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "181440.05",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 3628800,
+        "isCapReached": true
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Without BVG just above break-even CHF 181,440.05 -> capped at CHF 36,288.00 — 181,440.05 * 20% = 36,288.01 capped at CHF 36,288.00"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "0.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "7258.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 0,
+        "isCapReached": false,
+        "appliedRetroChf": 0,
+        "totalDeductibleChf": 0,
+        "estimatedTaxSavingChf": 0,
+        "retroTaxSavingChf": 0,
+        "totalAnnualTaxSavingChf": 0
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG zero income -> CHF 0.00 ordinary and CHF 0.00 retro allowed — Zero AHV earned income blocks both ordinary 3a and retroactive buy-in"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "0.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "5000.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 0,
+        "isCapReached": false,
+        "appliedRetroChf": 0,
+        "totalDeductibleChf": 0,
+        "estimatedTaxSavingChf": 0,
+        "totalAnnualTaxSavingChf": 0
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Without BVG zero income -> CHF 0.00 ordinary and CHF 0.00 retro allowed — Zero net earned income yields CHF 0.00 deduction"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "5000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 500000,
+        "isCapReached": false,
+        "estimatedTaxSavingChf": 125000,
+        "netOutOfPocketChf": 375000
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG low earned income CHF 5,000.00 -> limited to CHF 5,000.00 — Earned income 5,000 < 7,258 cap -> max 5,000.00; 25% saving = 1,250.00"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "7258.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "isCapReached": true,
+        "estimatedTaxSavingChf": 181450
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG exact cap income CHF 7,258.00 -> CHF 7,258.00 cap reached — Exact 7,258.00 income reaches full BVG cap"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "7257.99",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725799,
+        "isCapReached": false,
+        "estimatedTaxSavingChf": 181450
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG 1 Rappen below cap CHF 7,257.99 -> CHF 7,257.99 — 7,257.99 * 25% = 1,814.4975 -> HALF_UP CHF 1,814.50"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "0.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 0,
+        "totalAnnualTaxSavingChf": 0,
+        "netOutOfPocketChf": 725800
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Zero marginal tax rate (0.00%) -> CHF 0.00 tax saving — 0% marginal tax rate yields CHF 0.00 tax saving"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "50.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 362900,
+        "totalAnnualTaxSavingChf": 362900,
+        "netOutOfPocketChf": 362900
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Max marginal tax rate (50.00%) -> CHF 3,629.00 tax saving — 7,258.00 * 50% = CHF 3,629.00"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "23.45",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 170200
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Fractional marginal tax rate 23.45% with BVG -> HALF_UP Rappen check — 7258.00 * 0.2345 = 1702.001 -> HALF_UP CHF 1,702.00"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "26.55",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 192700
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Fractional marginal tax rate 26.55% with BVG -> HALF_UP Rappen check — 7258.00 * 0.2655 = 1926.999 -> HALF_UP CHF 1,927.00"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "100.00",
+        "marginalTaxRatePct": "12.25",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 2000,
+        "estimatedTaxSavingChf": 245
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "HALF_UP exact half-Rappen tie: CHF 100.00 no-BVG (max 20.00) @ 12.25% -> CHF 2.45 — 20.00 * 12.25% = 2.45 exact"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "10.00",
+        "marginalTaxRatePct": "12.25",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 200,
+        "estimatedTaxSavingChf": 25
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "HALF_UP exact half-Rappen tie: CHF 10.00 no-BVG (max 2.00) @ 12.25% -> CHF 0.25 — 2.00 * 12.25% = 0.245 -> HALF_UP CHF 0.25"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "120000.00",
+        "marginalTaxRatePct": "30.00",
+        "retroBuyinChf": "7258.00",
+        "totalPotChf": "300000.00",
+        "canton": "GE",
+        "accounts": "5"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "appliedRetroChf": 725800,
+        "totalDeductibleChf": 1451600,
+        "estimatedTaxSavingChf": 217740,
+        "retroTaxSavingChf": 217740,
+        "totalAnnualTaxSavingChf": 435480,
+        "netOutOfPocketChf": 1016120,
+        "lumpSumTaxChf": 3310000,
+        "perAccountChf": 6000000,
+        "perAccountTaxChf": 406000,
+        "staggeredTotalTaxChf": 2030000,
+        "staggerTaxSavedChf": 1280000
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG + max 2025+ retroactive buy-in CHF 7,258.00 @ 30% (preset bvgWithRetro) — Double 7,258 deduction = 14,516 @ 30% = 4,354.80 saved; GE 300k 5-acct saves 12,800.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "3629.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "appliedRetroChf": 362900,
+        "totalDeductibleChf": 1088700,
+        "estimatedTaxSavingChf": 181450,
+        "retroTaxSavingChf": 90725,
+        "totalAnnualTaxSavingChf": 272175,
+        "netOutOfPocketChf": 816525
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "With BVG + half retroactive buy-in CHF 3,629.00 @ 25% — 3,629.00 * 25% = CHF 907.25; total saving 1,814.50 + 907.25 = 2,721.75"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "200000.00",
+        "marginalTaxRatePct": "32.00",
+        "retroBuyinChf": "7258.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 3628800,
+        "appliedRetroChf": 725800,
+        "totalDeductibleChf": 4354600,
+        "estimatedTaxSavingChf": 1161216,
+        "retroTaxSavingChf": 232256,
+        "totalAnnualTaxSavingChf": 1393472
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Without BVG CHF 200k + max retroactive buy-in CHF 7,258.00 @ 32% — 36,288 * 32% = 11,612.16; 7,258 * 32% = 2,322.56; sum = 13,934.72"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "1"
+      },
+      "expected": {
+        "perAccountChf": 30000000,
+        "lumpSumTaxChf": 2500000,
+        "staggeredTotalTaxChf": 2500000,
+        "staggerTaxSavedChf": 0,
+        "lumpSumEffRateBps": 833,
+        "staggerEffRateBps": 833
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "ZH 300k 1-account lump sum (no stagger savings) — 1 account = lump sum CHF 25,000.00 (8.33% eff.), 0 saved"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "2"
+      },
+      "expected": {
+        "perAccountChf": 15000000,
+        "lumpSumTaxChf": 2500000,
+        "perAccountTaxChf": 1080000,
+        "staggeredTotalTaxChf": 2160000,
+        "staggerTaxSavedChf": 340000,
+        "staggerEffRateBps": 720
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "ZH 300k 2-account stagger — 2x 150k -> 2x 10,800 = 21,600.00; saves 3,400.00"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "3"
+      },
+      "expected": {
+        "perAccountChf": 10000000,
+        "lumpSumTaxChf": 2500000,
+        "perAccountTaxChf": 620000,
+        "staggeredTotalTaxChf": 1860000,
+        "staggerTaxSavedChf": 640000,
+        "staggerEffRateBps": 620
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "ZH 300k 3-account stagger — 3x 100k -> 3x 6,200 = 18,600.00; saves 6,400.00"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "5"
+      },
+      "expected": {
+        "perAccountChf": 6000000,
+        "lumpSumTaxChf": 2500000,
+        "perAccountTaxChf": 276000,
+        "staggeredTotalTaxChf": 1380000,
+        "staggerTaxSavedChf": 1120000,
+        "staggerEffRateBps": 460
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "ZH 300k 5-account stagger — 5x 60k -> 5x 2,760 = 13,800.00; saves 11,200.00"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "200000.00",
+        "marginalTaxRatePct": "32.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "500000.00",
+        "canton": "ZG",
+        "accounts": "5"
+      },
+      "expected": {
+        "max3aChf": 3628800,
+        "estimatedTaxSavingChf": 1161216,
+        "lumpSumTaxChf": 2880000,
+        "perAccountChf": 10000000,
+        "perAccountTaxChf": 450000,
+        "staggeredTotalTaxChf": 2250000,
+        "staggerTaxSavedChf": 630000,
+        "lumpSumEffRateBps": 576,
+        "staggerEffRateBps": 450
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Canton ZG 500k 5-account stagger (preset selfEmployedCap) — ZG 500k lump 28,800 vs 5x 4,500 = 22,500 -> saves 6,300.00"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "VD",
+        "accounts": "4"
+      },
+      "expected": {
+        "lumpSumTaxChf": 2640000,
+        "perAccountTaxChf": 465000,
+        "staggeredTotalTaxChf": 1860000,
+        "staggerTaxSavedChf": 780000,
+        "lumpSumEffRateBps": 880,
+        "staggerEffRateBps": 620
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Canton VD 300k 4-account stagger — VD 300k lump 26,400 vs 4x 4,650 = 18,600 -> saves 7,800.00"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "BE",
+        "accounts": "4"
+      },
+      "expected": {
+        "lumpSumTaxChf": 2960000,
+        "perAccountTaxChf": 520000,
+        "staggeredTotalTaxChf": 2080000,
+        "staggerTaxSavedChf": 880000,
+        "lumpSumEffRateBps": 987,
+        "staggerEffRateBps": 693
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Canton BE 300k 4-account stagger — BE 300k lump 29,600 vs 4x 5,200 = 20,800 -> saves 8,800.00"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "GE",
+        "accounts": "4"
+      },
+      "expected": {
+        "lumpSumTaxChf": 3310000,
+        "perAccountTaxChf": 580000,
+        "staggeredTotalTaxChf": 2320000,
+        "staggerTaxSavedChf": 990000,
+        "lumpSumEffRateBps": 1103,
+        "staggerEffRateBps": 773
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Canton GE 300k 4-account stagger — GE 300k lump 33,100 vs 4x 5,800 = 23,200 -> saves 9,900.00"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "BS",
+        "accounts": "4"
+      },
+      "expected": {
+        "lumpSumTaxChf": 3640000,
+        "perAccountTaxChf": 640000,
+        "staggeredTotalTaxChf": 2560000,
+        "staggerTaxSavedChf": 1080000,
+        "lumpSumEffRateBps": 1213,
+        "staggerEffRateBps": 853
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Canton BS 300k 4-account stagger — BS 300k lump 36,400 vs 4x 6,400 = 25,600 -> saves 10,800.00"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "0.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "perAccountChf": 0,
+        "lumpSumTaxChf": 0,
+        "perAccountTaxChf": 0,
+        "staggeredTotalTaxChf": 0,
+        "staggerTaxSavedChf": 0,
+        "lumpSumEffRateBps": 0,
+        "staggerEffRateBps": 0
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Zero projected pot CHF 0.00 -> CHF 0.00 withdrawal tax & 0 bps eff rate — Zero pot avoids divide-by-zero and yields 0 tax / 0.00%"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "25000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "perAccountChf": 625000,
+        "lumpSumTaxChf": 70000,
+        "perAccountTaxChf": 17500,
+        "staggeredTotalTaxChf": 70000,
+        "staggerTaxSavedChf": 0,
+        "lumpSumEffRateBps": 280,
+        "staggerEffRateBps": 280
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Small pot CHF 25,000.00 in ZH (flat 2.8% bottom bracket -> 0 stagger saving) — Entire 25k sits in 2.8% bottom bracket -> 700.00 lump = 4x 175.00"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "no",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "28.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "400000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 2000000,
+        "estimatedTaxSavingChf": 560000,
+        "lumpSumTaxChf": 3500000,
+        "perAccountChf": 10000000,
+        "perAccountTaxChf": 620000,
+        "staggeredTotalTaxChf": 2480000,
+        "staggerTaxSavedChf": 1020000
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Self-employed preset: No BVG, CHF 100k, 28% marginal, ZH 400k 4-acct — 20k * 28% = 5,600.00; ZH 400k lump 35,000 vs 4x 6,200 = 24,800 -> saves 10,200.00"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 181450
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Boundary evaluation date 2026-01-01 (start of active law window) — Active law window start 2026-01-01 matches 2026 BSV limits"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "ch-pillar-3a-2026",
+      "input": {
+        "hasPillar2Bvg": "yes",
+        "netEarnedIncomeChf": "100000.00",
+        "marginalTaxRatePct": "25.00",
+        "retroBuyinChf": "0.00",
+        "totalPotChf": "300000.00",
+        "canton": "ZH",
+        "accounts": "4"
+      },
+      "expected": {
+        "max3aChf": 725800,
+        "estimatedTaxSavingChf": 181450
+      },
+      "sourceRefs": [
+        "https://www.bsv.admin.ch/bsv/de/home/sozialversicherungen/bv/grundlagen-und-gesetze/grundlagen/saeule-3a.html"
+      ],
+      "derivation": [
+        "Boundary evaluation date 2026-12-31 (end of active law window) — Active law window end 2026-12-31 matches 2026 BSV limits"
+      ]
+    }
+  ]
+}

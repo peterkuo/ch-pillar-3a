@@ -61,3 +61,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs ch-pillar-3a
 - **公關佇列**：已透過 `publish-app.mjs ch-pillar-3a --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v004 法規修復與 `calculator-kit v1.2` 升級（2027-01-01）
+- **T3-LOW #14 法規修復**：升級至 `calculator-kit v1.2`（鎖定 `v1.1.0-shell`），以 `tools/calculator-kit/descriptor.json` 單一真相源編譯 `calc.js` ＋ `calc-descriptor.js`，全面採用整數 Rappen（`CHF 1.00 = 100`）與 `HALF_UP` 進位，修正 `docs/LAW-SPEC.md` Case 5 稅額節省四捨五入為整數 `CHF 1,815` 之誤差（現精確為 `CHF 1,814.50`），`docs/LAW-SPEC.md` 晉升為 `R0-VERIFIED`。
+- **語系與功能保留**：保留原有 18 語系 `tools/directory-names.json`、瑞士品牌色 `#2f5746`、2025+ 追溯補繳（上限 CHF 7,258）與六大代表邦（`ZG/ZH/VD/BE/GE/BS`）1–5 帳戶分年提領試算，並擴充為四語介面（`de-CH` 預設、`fr-CH`、`en`、`zh-TW`），含 CSV 匯出、A4 列印與 opt-in V2 瀏覽器儲存。
+- **測試與驗收**：已建立 `tools/test-profile.json`（`v004`, `confirmed`）與 34 組獨立手算 Oracle（`tools/oracles/compact.json` → `index.json` ＋ `r230-probes.json`），通過 `run-all-gates.mjs` 8/8 硬防線與獨立唯讀評審團 2.2 驗收。

@@ -7,7 +7,7 @@
 - **Active Law Window**: `2026-01-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-01`
 - **Currency & Rounding**: CHF; rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -42,10 +42,11 @@ estimatedTaxSavingChf = round2(max3aChf * (marginalTaxRatePct / 100))
 5. **Case 5 (With BVG max CHF 7,258 @ 25% marginal tax rate -> tax saving CHF 1,814.50)**: `hasPillar2Bvg=true, marginalTaxRatePct=25, max3aChf=7258, estimatedTaxSavingChf=1814.5` (S2).
 
 ## 5. Uncertainties & Open Questions
-- Runtime audit (`MISMATCH`, `LOW`): 2026 caps match Cases 1-4 (`CHF 7,258` with BVG, `20%` up to `CHF 36,288` without BVG at `calc.js` lines 4-6, 111-118), but Case 5 tax saving at `calc.js:149` uses `Math.round` returning `CHF 1,815` instead of `CHF 1,814.50`.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified Switzerland 2026 Pillar 3a maximum limits (CHF 7,258 with BVG; 20% up to CHF 36,288 without BVG) across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | codex-law-backfill | `implementation-bug` | R0 runtime audit found MISMATCH (LOW): calc.js matches 2026 CHF 7,258 / CHF 36,288 caps (Cases 1-4) but rounds Case 5 tax saving to integer CHF 1,815 vs CHF 1,814.50. | S1, S2 |
+| 2027-01-01 | antigravity-t3-low-14 | `verified-enacted-in-force` | Remediated Case 5 rounding bug by upgrading `ch-pillar-3a` (`v004`) to `calculator-kit v1.2` (`v1.1.0-shell`) with exact integer-Rappen (`HALF_UP`) arithmetic in `descriptor.json` -> `calc.js` (`estimatedTaxSavingChf = CHF 1,814.50` exact) and 34 independent hand-calculated Oracles. | S1, S2 |

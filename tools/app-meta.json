@@ -1,0 +1,40 @@
+{
+  "presets": {
+    "bvgEmployee": {
+      "hasPillar2Bvg": "yes",
+      "netEarnedIncomeChf": "100000.00",
+      "marginalTaxRatePct": "25.00",
+      "retroBuyinChf": "0.00",
+      "totalPotChf": "300000.00",
+      "canton": "ZH",
+      "accounts": "4"
+    },
+    "selfEmployed": {
+      "hasPillar2Bvg": "no",
+      "netEarnedIncomeChf": "100000.00",
+      "marginalTaxRatePct": "28.00",
+      "retroBuyinChf": "0.00",
+      "totalPotChf": "400000.00",
+      "canton": "ZH",
+      "accounts": "4"
+    },
+    "bvgWithRetro": {
+      "hasPillar2Bvg": "yes",
+      "netEarnedIncomeChf": "120000.00",
+      "marginalTaxRatePct": "30.00",
+      "retroBuyinChf": "7258.00",
+      "totalPotChf": "300000.00",
+      "canton": "GE",
+      "accounts": "5"
+    },
+    "selfEmployedCap": {
+      "hasPillar2Bvg": "no",
+      "netEarnedIncomeChf": "200000.00",
+      "marginalTaxRatePct": "32.00",
+      "retroBuyinChf": "0.00",
+      "totalPotChf": "500000.00",
+      "canton": "ZG",
+      "accounts": "5"
+    }
+  }
+}
